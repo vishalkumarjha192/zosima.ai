@@ -1,0 +1,14 @@
+LABELS  (ROM addresses -- where an instruction is)
+  MAIN                         0
+  SETBLACK                     8
+  PAINT                       10
+  ROWLOOP                     20
+  COLLOOP                     32
+  NEXTROW                     47
+
+VARIABLES  (RAM addresses, allocated from 16 upward)
+  colour                      16
+  addr                        17
+  rows                        18
+  cols                        19
+  p                           20

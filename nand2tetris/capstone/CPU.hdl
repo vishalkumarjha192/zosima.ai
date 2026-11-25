@@ -1,0 +1,62 @@
+// Hack CPU.
+//
+// One instruction arrives on `instruction`. Bit 15 says which kind it is:
+//   0 -> A-instruction: the other 15 bits are a constant, load them into A
+//   1 -> C-instruction: the bits are fields  i xx a cccccc ddd jjj
+//                       a      = instruction[12]  pick A or M as the ALU's y
+//                       cccccc = instruction[6..11] the ALU control bits
+//                       ddd    = instruction[3..5]  write A / D / M
+//                       jjj    = instruction[0..2]  jump on <0 / =0 / >0
+
+CHIP CPU {
+    IN  inM[16],         // M value in  (RAM[A])
+        instruction[16],
+        reset;
+
+    OUT outM[16],        // M value out
+        writeM,
+        addressM[15],    // address of M
+        pc[15];
+
+    PARTS:
+    Not(in=instruction[15], out=isA);
+
+    // A gets the instruction itself on an A-instruction, the ALU result on a
+    // C-instruction whose d1 bit is set.
+    Mux16(a=aluOut, b=instruction, sel=isA, out=aIn);
+    Or(a=isA, b=instruction[5], out=loadA);
+    ARegister(in=aIn, load=loadA, out=aOut, out[0..14]=addressM);
+
+    // The a-bit chooses between A and M, but only for a C-instruction.
+    And(a=instruction[15], b=instruction[12], out=useM);
+    Mux16(a=aOut, b=inM, sel=useM, out=aluY);
+
+    // D is only ever written by a C-instruction with d2 set.
+    And(a=instruction[15], b=instruction[4], out=loadD);
+    DRegister(in=aluOut, load=loadD, out=dOut);
+
+    ALU(x=dOut, y=aluY,
+        zx=instruction[11], nx=instruction[10],
+        zy=instruction[9],  ny=instruction[8],
+        f=instruction[7],   no=instruction[6],
+        out=aluOut, out=outM, zr=zr, ng=ng);
+
+    And(a=instruction[15], b=instruction[3], out=writeM);
+
+    // Jump. The ALU gives zr (result is zero) and ng (result is negative);
+    // "greater than zero" is simply neither of those.
+    Not(in=zr, out=notZr);
+    Not(in=ng, out=notNg);
+    And(a=notZr, b=notNg, out=isPos);
+
+    And(a=instruction[2], b=ng,    out=jlt);
+    And(a=instruction[1], b=zr,    out=jeq);
+    And(a=instruction[0], b=isPos, out=jgt);
+    Or(a=jlt, b=jeq, out=jle);
+    Or(a=jle, b=jgt, out=jumpWanted);
+    And(a=instruction[15], b=jumpWanted, out=doJump);
+
+    // No jump means carry on to the next instruction, so inc is always true;
+    // load wins over inc inside PC, and reset wins over both.
+    PC(in=aOut, load=doJump, inc=true, reset=reset, out[0..14]=pc);
+}

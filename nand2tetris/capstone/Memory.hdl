@@ -1,0 +1,27 @@
+// Hack memory: RAM, screen and keyboard behind one 15-bit address space.
+//
+//   0x0000 - 0x3FFF   16K of RAM          address[14] = 0
+//   0x4000 - 0x5FFF   8K screen map       address[14] = 1, address[13] = 0
+//   0x6000            keyboard (read)     address[14] = 1, address[13] = 1
+//
+// So address[13..14] picks the region: 00 and 01 are both RAM (the RAM is
+// twice the size of each of the other regions), 10 is the screen, 11 is the
+// keyboard.
+
+CHIP Memory {
+    IN  in[16], load, address[15];
+    OUT out[16];
+
+    PARTS:
+    DMux4Way(in=load, sel=address[13..14],
+             a=loadRamLo, b=loadRamHi, c=loadScreen, d=loadKbd);
+    Or(a=loadRamLo, b=loadRamHi, out=loadRam);
+
+    RAM16K(in=in, load=loadRam,    address=address[0..13], out=ramOut);
+    Screen(in=in, load=loadScreen, address=address[0..12], out=screenOut);
+    Keyboard(out=kbdOut);
+
+    // The keyboard is read-only, so loadKbd is deliberately left unused.
+    Mux4Way16(a=ramOut, b=ramOut, c=screenOut, d=kbdOut,
+              sel=address[13..14], out=out);
+}
