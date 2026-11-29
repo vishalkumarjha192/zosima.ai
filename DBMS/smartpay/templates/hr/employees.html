@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Employees <span class="text-muted fs-6">({{ total }})</span></h1>
+  <a class="btn btn-primary" href="{{ url_for('hr.employee_new') }}"><i class="bi bi-person-plus me-1"></i>Add employee</a>
+</div>
+<form class="card card-body mb-3" method="get"><div class="row g-2 align-items-end">
+  <div class="col-md-4"><label class="form-label small" for="q">Search</label>
+    <input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Name, code or e-mail" maxlength="60"></div>
+  <div class="col-md-3"><label class="form-label small" for="department">Department</label>
+    <select class="form-select" id="department" name="department"><option value="0">All</option>
+      {% for d in depts %}<option value="{{ d.department_id }}" {{ 'selected' if d.department_id == dept }}>{{ d.department_name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><label class="form-label small" for="status">Status</label>
+    <select class="form-select" id="status" name="status"><option value="">All</option>
+      {% for s in ['Active', 'Resigned', 'Terminated'] %}<option {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-2 d-grid"><button class="btn btn-outline-primary"><i class="bi bi-search"></i> Filter</button></div>
+</div></form>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Designation</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for e in rows %}<tr>
+    <td class="text-muted">{{ e.employee_code }}</td>
+    <td><a class="fw-semibold text-decoration-none" href="{{ url_for('hr.employee_detail', employee_id=e.employee_id) }}">{{ e.name }}</a>
+      <div class="small text-muted">{{ e.email }}</div></td>
+    <td>{{ e.department_name }}</td><td>{{ e.designation }}</td><td>{{ e.date_of_joining|dt }}</td><td>{{ m.badge(e.employment_status) }}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('hr.employee_edit', employee_id=e.employee_id) }}">Edit</a></td></tr>
+  {% else %}<tr><td colspan="7" class="text-center text-muted py-4">No employees match.</td></tr>{% endfor %}</tbody></table></div>
+  <div class="card-footer d-flex justify-content-between align-items-center"><span class="small text-muted">Page {{ page }} of {{ pages }}</span>{{ m.pager(page, pages, 'hr.employees') }}</div></div>
+{% endblock %}

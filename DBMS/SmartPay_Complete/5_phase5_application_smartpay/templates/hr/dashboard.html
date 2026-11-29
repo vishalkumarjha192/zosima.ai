@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}HR Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div><h1 class="h3 mb-0">HR dashboard</h1><div class="text-muted">Overview of people, attendance and payroll</div></div>
+  <a class="btn btn-primary" href="{{ url_for('hr.payroll') }}"><i class="bi bi-cash-stack me-1"></i>Open payroll</a>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3">{{ m.stat('people', 'Active employees', cards.employees, 'primary') }}</div>
+  <div class="col-6 col-xl-3">{{ m.stat('building', 'Departments', cards.departments, 'info') }}</div>
+  <div class="col-6 col-xl-3">{{ m.stat('hourglass-split', 'Pending leave requests', cards.pending_leaves, 'warning') }}</div>
+  <div class="col-6 col-xl-3">{{ m.stat('person-check', 'Present today', cards.present_today, 'success') }}</div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Net payroll, last months</div>
+    <div class="card-body">{% if charts.trend.labels %}<canvas id="trendChart" height="150"></canvas>{% else %}<p class="text-muted mb-0">No payroll yet.</p>{% endif %}</div></div></div>
+  <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-header">Net pay by department{% if latest %} · {{ latest.pay_month|monthname }}{% endif %}</div>
+    <div class="card-body">{% if charts.dept.labels %}<canvas id="deptChart"></canvas>{% else %}<p class="text-muted mb-0">No data.</p>{% endif %}</div></div></div>
+  <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-header">Attendance{% if att_month %} · {{ att_month }}{% endif %}</div>
+    <div class="card-body">{% if charts.att.labels %}<canvas id="attChart"></canvas>{% else %}<p class="text-muted mb-0">No data.</p>{% endif %}</div></div></div>
+</div>
+<div class="card"><div class="card-header d-flex justify-content-between"><span>Leave requests waiting for approval</span>
+  <a href="{{ url_for('hr.leaves', status='Pending') }}" class="small">View all</a></div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th class="text-end">Action</th></tr></thead>
+    <tbody>{% for l in pending %}<tr><td>{{ l.name }} <span class="text-muted small">{{ l.employee_code }}</span></td><td>{{ l.leave_type }}</td>
+      <td>{{ l.start_date|dt }} – {{ l.end_date|dt }}</td><td>{{ l.total_days }}</td>
+      <td class="text-end"><form method="post" action="{{ url_for('hr.leave_review', leave_id=l.leave_id) }}" class="d-inline">{{ m.csrf() }}
+        <button name="decision" value="Approved" class="btn btn-sm btn-success">Approve</button>
+        <button name="decision" value="Rejected" class="btn btn-sm btn-outline-danger">Reject</button></form></td></tr>
+    {% else %}<tr><td colspan="5" class="text-center text-muted py-4">Nothing is waiting for approval.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const charts = {{ charts|tojson }};
+const palette = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b'];
+const rupee = v => '₹ ' + Number(v).toLocaleString('en-IN');
+if (document.getElementById('trendChart')) new Chart(document.getElementById('trendChart'), {
+  type: 'bar', data: {labels: charts.trend.labels, datasets: [{label: 'Net pay', data: charts.trend.values, backgroundColor: '#4f46e5', borderRadius: 6}]},
+  options: {plugins: {legend: {display: false}, tooltip: {callbacks: {label: c => rupee(c.parsed.y)}}}, scales: {y: {ticks: {callback: rupee}}}}});
+['dept', 'att'].forEach(k => { const el = document.getElementById(k + 'Chart'); if (el) new Chart(el, {
+  type: 'doughnut', data: {labels: charts[k].labels, datasets: [{data: charts[k].values, backgroundColor: palette}]},
+  options: {plugins: {legend: {position: 'bottom'}}}}); });
+</script>
+{% endblock %}

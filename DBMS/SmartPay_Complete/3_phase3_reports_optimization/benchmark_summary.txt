@@ -1,0 +1,19 @@
+R1 monthly attendance (1 month)            237.00 ms | -> Index scan on Attendance using uq_att_emp_date  (cost=19263 rows=190950) (actual time=0.185..182 rows=191200 loops=1)
+R3 late marks (3 months)                    68.30 ms | 
+R8 absences (3 months)                      86.20 ms | 
+R4 dept expenditure (1 month)                1.81 ms | 
+R5 payroll summary (1 year)                  3.83 ms | 
+R6 pending leave list                        1.46 ms | 
+P1 payroll register (1 month)                2.71 ms | -> Table scan on Payroll  (cost=913 rows=8892) (actual time=0.213..2.15 rows=8800 loops=1)
+C1 one employee attendance (control)         0.05 ms | -> Index range scan on Attendance using uq_att_emp_date over (employee_id = 123 AND '2026-09-01' <= attendance_date <= '2026-09-30'), with index condition: ((Attendance.e
+C2 payslip lookup (control)                  0.00 ms | 
+--- after indexes ---
+R1 monthly attendance (1 month)             10.00 ms | -> Covering index range scan on Attendance using idx_attendance_date_cover over ('2026-09-01' <= attendance_date <= '2026-09-30')  (cost=3300 rows=16316) (actual time=0.0
+R3 late marks (3 months)                    11.90 ms | 
+R8 absences (3 months)                      14.50 ms | 
+R4 dept expenditure (1 month)                1.31 ms | 
+R5 payroll summary (1 year)                  4.00 ms | 
+R6 pending leave list                        0.91 ms | 
+P1 payroll register (1 month)                0.50 ms | -> Index lookup on Payroll using idx_payroll_period (pay_year=2026, pay_month=9)  (cost=113 rows=400) (actual time=0.0855..0.467 rows=400 loops=1)
+C1 one employee attendance (control)         0.07 ms | -> Index range scan on Attendance using uq_att_emp_date over (employee_id = 123 AND '2026-09-01' <= attendance_date <= '2026-09-30'), with index condition: ((Attendance.e
+C2 payslip lookup (control)                  0.00 ms | 

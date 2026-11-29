@@ -1,0 +1,112 @@
+erDiagram
+    DEPARTMENT ||--o{ EMPLOYEE : employs
+    EMPLOYEE |o--o| DEPARTMENT : heads
+    EMPLOYEE |o--o{ EMPLOYEE : manages
+    EMPLOYEE ||--o| USER_LOGIN : has_login
+    EMPLOYEE ||--o{ ATTENDANCE : has
+    EMPLOYEE ||--o{ LEAVE_REQUEST : applies
+    EMPLOYEE ||--o{ SALARY : salary_history
+    EMPLOYEE ||--o{ PAYROLL : is_paid
+    SALARY ||--o{ PAYROLL : applied_in
+    LEAVE_REQUEST |o--o{ ATTENDANCE : marks_on_leave
+    USER_LOGIN |o--o{ LEAVE_REQUEST : reviews
+    USER_LOGIN |o--o{ ATTENDANCE : records
+    USER_LOGIN |o--o{ SALARY : creates
+    USER_LOGIN ||--o{ PAYROLL : generates
+
+    DEPARTMENT {
+        int department_id PK
+        string department_name UK
+        string location
+        int head_employee_id FK
+    }
+    EMPLOYEE {
+        int employee_id PK
+        string employee_code UK
+        string first_name
+        string last_name
+        string email UK
+        string phone UK
+        string gender
+        date date_of_birth
+        string address
+        int department_id FK
+        string designation
+        int manager_id FK
+        date date_of_joining
+        date date_of_exit
+        string employment_status
+        string pan_number UK
+        string bank_name
+        string bank_account_number
+    }
+    USER_LOGIN {
+        int user_id PK
+        int employee_id FK
+        string username UK
+        string password_hash
+        string role
+        boolean is_active
+        int failed_attempts
+        datetime last_login
+    }
+    SALARY {
+        int salary_id PK
+        int employee_id FK
+        decimal basic_salary
+        decimal hra
+        decimal special_allowance
+        decimal other_allowance
+        decimal pf_percent
+        date effective_from
+        date effective_to
+        string revision_reason
+        int created_by FK
+    }
+    LEAVE_REQUEST {
+        int leave_id PK
+        int employee_id FK
+        string leave_type
+        date start_date
+        date end_date
+        int total_days
+        string reason
+        string status
+        datetime applied_on
+        int reviewed_by FK
+        datetime reviewed_on
+        string review_remarks
+    }
+    ATTENDANCE {
+        bigint attendance_id PK
+        int employee_id FK
+        date attendance_date
+        time check_in_time
+        time check_out_time
+        string status
+        int leave_id FK
+        string remarks
+        int recorded_by FK
+        boolean is_late
+        decimal work_hours
+    }
+    PAYROLL {
+        int payroll_id PK
+        int employee_id FK
+        int salary_id FK
+        int pay_month
+        int pay_year
+        int total_working_days
+        decimal days_present
+        decimal paid_leave_days
+        decimal lop_days
+        decimal gross_salary
+        decimal tax_deduction
+        decimal pf_deduction
+        decimal other_deduction
+        decimal net_salary
+        string payment_status
+        date payment_date
+        string payment_mode
+        int generated_by FK
+    }

@@ -1,0 +1,166 @@
++-------------------+
+| demo              |
++-------------------+
+| --- F1: functions |
++-------------------+
++-------------------+--------------+--------------+
+| weekdays_sep_2026 | casual_quota | unpaid_quota |
++-------------------+--------------+--------------+
+|                22 |           12 |         NULL |
++-------------------+--------------+--------------+
++-------------+--------------+-------------+-----------+
+| employee_id | employee     | att_pct_sep | net_sep   |
++-------------+--------------+-------------+-----------+
+|           1 | Neha Sharma  |      100.00 | 108275.00 |
+|           2 | Rahul Verma  |       95.24 |  47579.75 |
+|           3 | Amit Patel   |      100.00 | 162225.00 |
+|           4 | Priya Nair   |       85.71 | 103261.71 |
+|           5 | Rohan Mehta  |      100.00 |  83274.00 |
+|           6 | Sneha Iyer   |       90.63 |  73319.45 |
+|           7 | Karan Singh  |       81.25 |  28188.49 |
+|           8 | Divya Reddy  |      100.00 |  93006.80 |
+|           9 | Arjun Kapoor |       95.24 | 105753.33 |
+|          10 | Meera Joshi  |       97.62 |  59127.32 |
+|          11 | Vikram Rao   |       78.57 |  45506.52 |
+|          12 | Ananya Das   |       97.62 |  38464.50 |
++-------------+--------------+-------------+-----------+
++-------------------+
+| net_not_generated |
++-------------------+
+|              NULL |
++-------------------+
+ERROR 1644 (22003) at line 9: Invalid month or year
++---------------------------------------------------------------------------------------+
+| demo                                                                                  |
++---------------------------------------------------------------------------------------+
+| --- P1: Calculate_Gross_Salary (employee 7, Sep 2026: 5 unpaid-leave days + absences) |
++---------------------------------------------------------------------------------------+
++-----------+--------------+--------------+------------+----------+------------+--------------+--------------+
+| salary_id | working_days | days_present | paid_leave | lop_days | full_gross | earned_gross | earned_basic |
++-----------+--------------+--------------+------------+----------+------------+--------------+--------------+
+|        11 |           21 |         13.0 |        0.0 |      8.0 |   50000.00 |     30952.38 |     18571.43 |
++-----------+--------------+--------------+------------+----------+------------+--------------+--------------+
+ERROR 1644 (45000) at line 14: Employee not found
++-----------------------+
+| demo                  |
++-----------------------+
+| --- P2: Calculate_Tax |
++-----------------------+
++---------+-------------+-------------+--------------+--------------+
+| gross_0 | gross_26000 | gross_50000 | gross_125000 | gross_200000 |
++---------+-------------+-------------+--------------+--------------+
+|    0.00 |        0.00 |      541.67 |      8125.00 |     24375.00 |
++---------+-------------+-------------+--------------+--------------+
+ERROR 1644 (22003) at line 20: Gross salary must be zero or positive
++--------------------------+
+| demo                     |
++--------------------------+
+| --- P3: Generate_Payroll |
++--------------------------+
++---------+------------------+
+| created | skipped_existing |
++---------+------------------+
+|       0 |               12 |
++---------+------------------+
+ERROR 1644 (45000) at line 24: Payroll can be generated only after the month has ended
+ERROR 1644 (28000) at line 25: Only an active HR_ADMIN user can generate payroll
+ERROR 1644 (22003) at line 26: Invalid month or year
++--------------------------------+
+| demo                           |
++--------------------------------+
+| --- P3b: atomic rollback check |
++--------------------------------+
+ERROR 1644 (45000) at line 32: No salary structure in force for this employee and month
++---------------------------+
+| oct_rows_after_failed_run |
++---------------------------+
+|                         0 |
++---------------------------+
++-------------------+---------+
+| created_after_fix | skipped |
++-------------------+---------+
+|                12 |       0 |
++-------------------+---------+
++-----------------------+
+| demo                  |
++-----------------------+
+| --- P4: Approve_Leave |
++-----------------------+
+ERROR 1644 (45000) at line 38: HR cannot review their own leave request
+ERROR 1644 (28000) at line 39: Only an active HR_ADMIN user can review leave requests
+ERROR 1644 (45000) at line 40: Only pending leave requests can be reviewed
+ERROR 1644 (45000) at line 41: Decision must be Approved or Rejected
++----------+-------------+------------+------------+------------+------------+----------+-------------+----------------------+
+| leave_id | employee_id | leave_type | start_date | end_date   | total_days | status   | reviewed_by | review_remarks       |
++----------+-------------+------------+------------+------------+------------+----------+-------------+----------------------+
+|       12 |          12 | Sick       | 2026-11-23 | 2026-11-24 |          2 | Approved |           1 | Approved. Take care. |
++----------+-------------+------------+------------+------------+------------+----------+-------------+----------------------+
++---------------+-------------+-----------------+----------+----------+----------------+
+| attendance_id | employee_id | attendance_date | status   | leave_id | remarks        |
++---------------+-------------+-----------------+----------+----------+----------------+
+|           781 |          12 | 2026-11-23      | On Leave |       12 | Approved leave |
+|           782 |          12 | 2026-11-24      | On Leave |       12 | Approved leave |
++---------------+-------------+-----------------+----------+----------+----------------+
++----------+----------+-------------+----------------------------------------+
+| leave_id | status   | reviewed_by | review_remarks                         |
++----------+----------+-------------+----------------------------------------+
+|       13 | Rejected |           1 | Month-end deadlines, please reschedule |
++----------+----------+-------------+----------------------------------------+
+ERROR 1644 (45000) at line 49: Yearly leave quota exceeded for this leave type
++-----------------------+
+| demo                  |
++-----------------------+
+| --- P5: Update_Salary |
++-----------------------+
++-----------+-------------+--------------+----------------+--------------+------------+------------------------+
+| salary_id | employee_id | basic_salary | effective_from | effective_to | is_current | revision_reason        |
++-----------+-------------+--------------+----------------+--------------+------------+------------------------+
+|        11 |           7 |     30000.00 | 2025-07-14     | 2026-11-30   |       NULL | Joining salary         |
+|        18 |           7 |     34000.00 | 2026-12-01     | NULL         |          1 | Confirmation increment |
++-----------+-------------+--------------+----------------+--------------+------------+------------------------+
+ERROR 1644 (45000) at line 55: Effective date falls in a month whose payroll is already generated
+ERROR 1644 (22003) at line 56: Salary components cannot be negative and basic salary must be greater than zero
+ERROR 1644 (28000) at line 57: Only an active HR_ADMIN user can change salary structures
++------------------------------+
+| demo                         |
++------------------------------+
+| --- T1: duplicate attendance |
++------------------------------+
+ERROR 1644 (23000) at line 60: Duplicate attendance: a record already exists for this employee and date
++-----------------------------------+
+| demo                              |
++-----------------------------------+
+| --- T2: check-out before check-in |
++-----------------------------------+
+ERROR 1644 (22007) at line 62: Check-out time must be later than check-in time
++----------------------+
+| demo                 |
++----------------------+
+| --- T2b: future date |
++----------------------+
+ERROR 1644 (45000) at line 64: Attendance cannot be marked for a future date
++---------------------------+
+| demo                      |
++---------------------------+
+| --- T3: overlapping leave |
++---------------------------+
+ERROR 1644 (45000) at line 66: Leave dates overlap with an existing pending or approved leave
++-------------------------+
+| demo                    |
++-------------------------+
+| --- T4: negative salary |
++-------------------------+
+ERROR 1644 (22003) at line 68: Salary components cannot be negative and basic salary must be greater than zero
++----------------------------+
+| demo                       |
++----------------------------+
+| --- T5: payroll validation |
++----------------------------+
+ERROR 1644 (22003) at line 70: Total deductions cannot exceed gross salary
+ERROR 1644 (45000) at line 72: Paid payroll records cannot be modified
++----------------------+
+| demo                 |
++----------------------+
+| --- T6: self manager |
++----------------------+
+ERROR 1644 (45000) at line 74: An employee cannot be their own manager

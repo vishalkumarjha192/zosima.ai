@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}My attendance{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">My attendance</h1>
+<form class="card card-body mb-3" method="get"><div class="row g-2 align-items-end">
+  <div class="col-6 col-md-3"><label class="form-label small" for="date_from">From</label><input class="form-control" type="date" id="date_from" name="date_from" value="{{ d_from }}"></div>
+  <div class="col-6 col-md-3"><label class="form-label small" for="date_to">To</label><input class="form-control" type="date" id="date_to" name="date_to" value="{{ d_to }}"></div>
+  <div class="col-md-2 d-grid"><button class="btn btn-outline-primary">Show</button></div></div></form>
+<div class="row g-2 mb-3">{% for label, key, tone in [('Present','Present','success'),('Half day','Half Day','warning'),('Absent','Absent','danger'),('On leave','On Leave','info'),('Holiday','Holiday','secondary'),('Late marks','Late','warning')] %}
+  <div class="col-4 col-md-2"><div class="card text-center"><div class="card-body py-2"><div class="fs-4 fw-semibold text-{{ tone }}">{{ counts[key] }}</div><div class="small text-muted">{{ label }}</div></div></div></div>{% endfor %}</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Hours</th><th></th><th>Remarks</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.attendance_date|dt }}</td><td class="text-muted">{{ r.attendance_date.strftime('%a') }}</td><td>{{ m.badge(r.status) }}</td>
+    <td>{{ r.check_in_time|hhmm }}</td><td>{{ r.check_out_time|hhmm }}</td><td>{{ r.work_hours if r.work_hours is not none else '-' }}</td>
+    <td>{% if r.is_late %}<span class="badge text-bg-warning">Late</span>{% endif %}</td><td class="small text-muted">{{ r.remarks or '' }}</td></tr>
+  {% else %}<tr><td colspan="8" class="text-center text-muted py-4">No attendance records in this period.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

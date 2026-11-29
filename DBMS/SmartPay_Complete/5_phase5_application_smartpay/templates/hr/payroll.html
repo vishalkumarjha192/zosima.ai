@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Payroll{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Monthly payroll</h1>
+<div class="card card-body mb-3"><div class="row g-2 align-items-end">
+  <form method="get" class="col-lg-6"><div class="row g-2 align-items-end">
+    <div class="col-5"><label class="form-label small" for="month">Month</label><select class="form-select" id="month" name="month">
+      {% for i in range(1, 13) %}<option value="{{ i }}" {{ 'selected' if i == month }}>{{ i|monthname }}</option>{% endfor %}</select></div>
+    <div class="col-4"><label class="form-label small" for="year">Year</label><input class="form-control" type="number" id="year" name="year" min="2000" max="2100" value="{{ year }}"></div>
+    <div class="col-3 d-grid"><button class="btn btn-outline-primary">Show</button></div></div></form>
+  <form method="post" action="{{ url_for('hr.payroll_generate') }}" class="col-lg-6 text-lg-end">{{ m.csrf() }}
+    <input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="year" value="{{ year }}">
+    <button class="btn btn-primary" {{ '' if can_generate else 'disabled' }} data-confirm="Generate payroll for {{ period }}? Existing payslips are kept; only missing ones are created."><i class="bi bi-gear me-1"></i>Generate payroll for {{ period }}</button>
+    {% if not can_generate %}<div class="small text-muted mt-1">Payroll can be generated only after the month has ended.</div>{% endif %}</form>
+</div></div>
+<form method="post" action="{{ url_for('hr.payroll_mark_paid') }}" class="needs-validation" novalidate>{{ m.csrf() }}
+  <input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="year" value="{{ year }}">
+  <div class="card"><div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2"><span>Payroll register · {{ period }}</span>
+    <span class="small text-muted">{{ rows|length }} payslip(s), {{ pending }} not yet paid</span></div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th><input type="checkbox" class="form-check-input" data-check-all="payroll_id" aria-label="Select all"></th><th>Employee</th><th>Dept</th><th class="text-end">Days (P/L/LOP)</th>
+      <th class="text-end">Gross</th><th class="text-end">Tax</th><th class="text-end">PF</th><th class="text-end">Prof. tax</th><th class="text-end">Net</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td>{% if r.payment_status == 'Generated' %}<input type="checkbox" class="form-check-input" name="payroll_id" value="{{ r.payroll_id }}" aria-label="Select {{ r.name }}">{% endif %}</td>
+      <td>{{ r.name }}<div class="small text-muted">{{ r.employee_code }}</div></td><td>{{ r.department_name }}</td>
+      <td class="text-end small">{{ r.days_present }} / {{ r.paid_leave_days }} / {{ r.lop_days }}<div class="text-muted">of {{ r.total_working_days }}</div></td>
+      <td class="text-end">{{ r.gross_salary|money }}</td><td class="text-end">{{ r.tax_deduction|money }}</td><td class="text-end">{{ r.pf_deduction|money }}</td><td class="text-end">{{ r.other_deduction|money }}</td>
+      <td class="text-end fw-semibold">{{ r.net_salary|money }}</td><td>{{ m.badge(r.payment_status) }}{% if r.payment_date %}<div class="small text-muted">{{ r.payment_date|dt }}</div>{% endif %}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('hr.payroll_slip', payroll_id=r.payroll_id) }}">Slip</a></td></tr>
+    {% else %}<tr><td colspan="11" class="text-center text-muted py-4">No payslips for {{ period }}.</td></tr>{% endfor %}</tbody>
+    {% if rows %}<tfoot class="table-light fw-semibold"><tr><td colspan="4">Totals</td><td class="text-end">{{ totals.gross_salary|money }}</td><td class="text-end">{{ totals.tax_deduction|money }}</td>
+      <td class="text-end">{{ totals.pf_deduction|money }}</td><td class="text-end">{{ totals.other_deduction|money }}</td><td class="text-end">{{ totals.net_salary|money }}</td><td colspan="2"></td></tr></tfoot>{% endif %}</table></div>
+  {% if pending %}<div class="card-footer"><div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label small" for="payment_date">Payment date</label><input class="form-control" type="date" id="payment_date" name="payment_date" max="{{ today }}" value="{{ today }}" required></div>
+    <div class="col-md-3"><label class="form-label small" for="payment_mode">Mode</label><select class="form-select" id="payment_mode" name="payment_mode"><option>Bank Transfer</option><option>Cheque</option><option>Cash</option></select></div>
+    <div class="col-md-3 d-grid"><button class="btn btn-success" data-confirm="Mark the selected payslips as paid? Paid payslips can no longer be changed.">Mark selected as paid</button></div></div></div>{% endif %}
+  </div></form>
+{% endblock %}

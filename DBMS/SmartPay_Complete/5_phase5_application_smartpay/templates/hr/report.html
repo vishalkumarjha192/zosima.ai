@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ spec.title }}{% endblock %}
+{% block content %}
+<a class="btn btn-outline-secondary btn-sm mb-3" href="{{ url_for('hr.reports_index') }}"><i class="bi bi-arrow-left"></i> All reports</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3"><div><h1 class="h3 mb-0">{{ spec.title }}</h1><div class="text-muted">{{ spec.help }}</div></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('hr.report', slug=slug, format='csv', **shown) }}"><i class="bi bi-download me-1"></i>Export CSV</a></div>
+<form method="get" class="card card-body mb-3"><div class="row g-2 align-items-end">
+  {% if spec.kind in ('month', 'three_months') %}
+    <div class="col-6 col-md-3"><label class="form-label small" for="month">Month</label><select class="form-select" id="month" name="month">
+      {% for i in range(1, 13) %}<option value="{{ i }}" {{ 'selected' if i == shown.month }}>{{ i|monthname }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><label class="form-label small" for="year">Year</label><input class="form-control" type="number" id="year" name="year" min="2000" max="2100" value="{{ shown.year }}"></div>
+  {% elif spec.kind == 'year' %}
+    <div class="col-6 col-md-2"><label class="form-label small" for="year">Year</label><input class="form-control" type="number" id="year" name="year" min="2000" max="2100" value="{{ shown.year }}"></div>
+  {% else %}
+    <div class="col-6 col-md-3"><label class="form-label small" for="date_from">From</label><input class="form-control" type="date" id="date_from" name="date_from" value="{{ shown.date_from }}"></div>
+    <div class="col-6 col-md-3"><label class="form-label small" for="date_to">To</label><input class="form-control" type="date" id="date_to" name="date_to" value="{{ shown.date_to }}"></div>
+    {% if shown.min_late is defined %}<div class="col-6 col-md-2"><label class="form-label small" for="min_late">Min. late marks</label><input class="form-control" type="number" id="min_late" name="min_late" min="1" value="{{ shown.min_late }}"></div>{% endif %}
+    {% if shown.threshold is defined %}<div class="col-6 col-md-2"><label class="form-label small" for="threshold">Min. absence days</label><input class="form-control" type="number" id="threshold" name="threshold" min="1" value="{{ shown.threshold }}"></div>{% endif %}
+  {% endif %}
+  <div class="col-md-2 d-grid"><button class="btn btn-primary">Run report</button></div></div>
+  {% if spec.kind == 'three_months' %}<div class="form-text">Shows the selected month and the two months before it.</div>{% endif %}</form>
+<div class="card"><div class="card-header d-flex justify-content-between align-items-center"><span>{{ rows|length }} row(s)</span>
+  <input class="form-control form-control-sm w-auto" placeholder="Quick filter…" data-filter-table="repTable" aria-label="Quick filter"></div>
+  <div class="table-responsive"><table class="table table-hover table-sm align-middle mb-0" id="repTable">
+    {% if columns %}<thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>{% endif %}
+    <tbody>{% for r in rows %}<tr class="{{ 'table-light fw-semibold' if r[columns[0]] == 'TOTAL' }}">{% for c in columns %}{% set v = r[c] %}
+      <td class="{{ 'text-end' if v is number }}">{% if v is none %}-{% elif v is number %}{{ v|num }}{% elif v.strftime is defined %}{{ v|dt }}{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr>
+    {% else %}<tr><td class="text-center text-muted py-4">No data for this selection.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

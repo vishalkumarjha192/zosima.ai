@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% set editing = employee is not none %}
+{% block title %}{{ 'Edit employee' if editing else 'Add employee' }}{% endblock %}
+{% block content %}
+{% macro inp(name, label, type='text', required=True, extra='', col='col-md-6') %}
+  <div class="{{ col }}"><label class="form-label" for="{{ name }}">{{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}</label>
+    <input class="form-control {{ 'is-invalid' if errors.get(name) }}" id="{{ name }}" name="{{ name }}" type="{{ type }}"
+      value="{{ values.get(name) if values.get(name) is not none else '' }}" {{ 'required' if required }} {{ extra|safe }}>
+    {{ m.err(errors, name) }}</div>
+{% endmacro %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ 'Edit ' ~ employee.employee_code if editing else 'Add employee' }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('hr.employee_detail', employee_id=employee.employee_id) if editing else url_for('hr.employees') }}">Cancel</a>
+</div>
+<form method="post" class="needs-validation" novalidate>
+  {{ m.csrf() }}
+  <div class="card mb-3"><div class="card-header">Personal details</div><div class="card-body"><div class="row g-3">
+    {% if editing %}
+      <div class="col-md-6"><label class="form-label">Employee code</label><input class="form-control" value="{{ employee.employee_code }}" disabled></div>
+    {% else %}
+      {{ inp('employee_code', 'Employee code', extra='maxlength="10" pattern="EMP[0-9]{3,6}" placeholder="EMP013"') }}
+    {% endif %}
+    {{ inp('first_name', 'First name', extra='maxlength="50"') }}
+    {{ inp('last_name', 'Last name', extra='maxlength="50"') }}
+    {{ inp('email', 'E-mail', 'email', extra='maxlength="100"') }}
+    {{ inp('phone', 'Phone (digits only)', 'tel', extra='pattern="[0-9]{10,15}" maxlength="15"') }}
+    <div class="col-md-6"><label class="form-label" for="gender">Gender <span class="text-danger">*</span></label>
+      <select class="form-select {{ 'is-invalid' if errors.get('gender') }}" id="gender" name="gender" required><option value="">Choose…</option>
+        {% for g in genders %}<option {{ 'selected' if values.get('gender') == g }}>{{ g }}</option>{% endfor %}</select>{{ m.err(errors, 'gender') }}</div>
+    {{ inp('date_of_birth', 'Date of birth', 'date') }}
+    {{ inp('address', 'Address', required=False, extra='maxlength="255"', col='col-12') }}
+  </div></div></div>
+  <div class="card mb-3"><div class="card-header">Job and bank details</div><div class="card-body"><div class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="department_id">Department <span class="text-danger">*</span></label>
+      <select class="form-select {{ 'is-invalid' if errors.get('department_id') }}" id="department_id" name="department_id" required><option value="">Choose…</option>
+        {% for d in depts %}<option value="{{ d.department_id }}" {{ 'selected' if values.get('department_id')|string == d.department_id|string }}>{{ d.department_name }}</option>{% endfor %}</select>
+      {{ m.err(errors, 'department_id') }}</div>
+    {{ inp('designation', 'Designation', extra='maxlength="80"') }}
+    <div class="col-md-6"><label class="form-label" for="manager_id">Reporting manager</label>
+      <select class="form-select" id="manager_id" name="manager_id"><option value="">None</option>
+        {% for p in managers %}{% if not editing or p.employee_id != employee.employee_id %}
+          <option value="{{ p.employee_id }}" {{ 'selected' if values.get('manager_id')|string == p.employee_id|string }}>{{ p.name }} ({{ p.employee_code }})</option>{% endif %}{% endfor %}</select>
+      {{ m.err(errors, 'manager_id') }}</div>
+    {% if editing %}
+      <div class="col-md-6"><label class="form-label">Date of joining</label><input class="form-control" value="{{ employee.date_of_joining|dt }}" disabled></div>
+    {% else %}{{ inp('date_of_joining', 'Date of joining', 'date') }}{% endif %}
+    {{ inp('pan_number', 'PAN (optional)', required=False, extra='maxlength="10" pattern="[A-Z]{5}[0-9]{4}[A-Z]" placeholder="ABCDE1234F" style="text-transform:uppercase"') }}
+    {{ inp('bank_name', 'Bank name', extra='maxlength="80"') }}
+    {{ inp('bank_account_number', 'Bank account number', extra='maxlength="20"') }}
+  </div></div></div>
+  {% if not editing %}
+  <div class="card mb-3"><div class="card-header">Initial salary structure (optional)</div><div class="card-body"><div class="row g-3">
+    {{ inp('basic_salary', 'Basic salary (monthly)', 'number', False, 'min="1" step="0.01"', 'col-md-4') }}
+    {{ inp('hra', 'HRA', 'number', False, 'min="0" step="0.01"', 'col-md-4') }}
+    {{ inp('special_allowance', 'Special allowance', 'number', False, 'min="0" step="0.01"', 'col-md-4') }}
+    {{ inp('other_allowance', 'Other allowance', 'number', False, 'min="0" step="0.01"', 'col-md-4') }}
+    {{ inp('pf_percent', 'PF % of basic', 'number', False, 'min="0" max="100" step="0.01" placeholder="12"', 'col-md-4') }}
+    <div class="col-12 form-text">Saved through the Update_Salary procedure with the joining date as effective date.</div>
+  </div></div></div>
+  <div class="card mb-3"><div class="card-header"><div class="form-check form-switch mb-0">
+      <input class="form-check-input" type="checkbox" id="create_login" name="create_login" value="1" {{ 'checked' if values.get('create_login') }}>
+      <label class="form-check-label" for="create_login">Create a sign-in account</label></div></div>
+    <div class="card-body" id="loginFields"><div class="row g-3">
+      {{ inp('username', 'Username', required=False, extra='maxlength="50" pattern="[a-z0-9._-]{4,50}" placeholder="first.last"') }}
+      <div class="col-md-3"><label class="form-label" for="role">Role</label><select class="form-select" id="role" name="role">
+        {% for r in roles %}<option value="{{ r }}" {{ 'selected' if values.get('role') == r }}>{{ r }}</option>{% endfor %}</select></div>
+      <div class="col-md-3"><label class="form-label" for="password">Temporary password</label>
+        <input class="form-control {{ 'is-invalid' if errors.get('password') }}" id="password" name="password" type="password" minlength="8" autocomplete="new-password">
+        {{ m.err(errors, 'password') }}</div>
+    </div></div></div>
+  {% endif %}
+  <button class="btn btn-primary"><i class="bi bi-check2 me-1"></i>{{ 'Save changes' if editing else 'Create employee' }}</button>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+const sw = document.getElementById('create_login'), box = document.getElementById('loginFields');
+if (sw && box) { const sync = () => { box.style.display = sw.checked ? '' : 'none';
+  box.querySelectorAll('input[name=username],input[name=password]').forEach(i => i.required = sw.checked); };
+  sw.addEventListener('change', sync); sync(); }
+if (!{{ 'true' if editing else 'false' }} && !document.getElementById('employee_code').value)
+  document.getElementById('employee_code').value = {{ next_code|tojson }};
+</script>
+{% endblock %}

@@ -1,0 +1,147 @@
+{
+ "R1 monthly attendance (1 month)": {
+  "explain": [
+   {
+    "table": "Attendance",
+    "type": "range",
+    "key": "idx_attendance_date_cover",
+    "rows": "16316",
+    "Extra": "Using where; Using index; Using temporary"
+   }
+  ],
+  "median_ms": 10.0,
+  "access": "-> Covering index range scan on Attendance using idx_attendance_date_cover over ('2026-09-01' <= attendance_date <= '2026-09-30')  (cost=3300 rows=16316) (actual time=0.0"
+ },
+ "R3 late marks (3 months)": {
+  "explain": [
+   {
+    "table": "a",
+    "type": "range",
+    "key": "idx_attendance_date_cover",
+    "rows": "52862",
+    "Extra": "Using where; Using index; Using temporary"
+   },
+   {
+    "table": "e",
+    "type": "eq_ref",
+    "key": "PRIMARY",
+    "rows": "1",
+    "Extra": "Using index"
+   }
+  ],
+  "median_ms": 11.9,
+  "access": ""
+ },
+ "R8 absences (3 months)": {
+  "explain": [
+   {
+    "table": "a",
+    "type": "range",
+    "key": "idx_attendance_date_cover",
+    "rows": "52862",
+    "Extra": "Using where; Using index; Using temporary"
+   }
+  ],
+  "median_ms": 14.5,
+  "access": ""
+ },
+ "R4 dept expenditure (1 month)": {
+  "explain": [
+   {
+    "table": "d",
+    "type": "index",
+    "key": "uq_department_name",
+    "rows": "5",
+    "Extra": "Using index"
+   },
+   {
+    "table": "e",
+    "type": "ref",
+    "key": "fk_emp_department",
+    "rows": "80",
+    "Extra": "Using index"
+   },
+   {
+    "table": "p",
+    "type": "eq_ref",
+    "key": "uq_payroll_emp_period",
+    "rows": "1",
+    "Extra": "NULL"
+   }
+  ],
+  "median_ms": 1.31,
+  "access": ""
+ },
+ "R5 payroll summary (1 year)": {
+  "explain": [
+   {
+    "table": "p",
+    "type": "ref",
+    "key": "idx_payroll_period",
+    "rows": "4000",
+    "Extra": "NULL"
+   }
+  ],
+  "median_ms": 4.0,
+  "access": ""
+ },
+ "R6 pending leave list": {
+  "explain": [
+   {
+    "table": "l",
+    "type": "ref",
+    "key": "idx_leave_status_start",
+    "rows": "300",
+    "Extra": "Using index condition"
+   },
+   {
+    "table": "e",
+    "type": "eq_ref",
+    "key": "PRIMARY",
+    "rows": "1",
+    "Extra": "NULL"
+   }
+  ],
+  "median_ms": 0.91,
+  "access": ""
+ },
+ "P1 payroll register (1 month)": {
+  "explain": [
+   {
+    "table": "Payroll",
+    "type": "ref",
+    "key": "idx_payroll_period",
+    "rows": "400",
+    "Extra": "NULL"
+   }
+  ],
+  "median_ms": 0.5,
+  "access": "-> Index lookup on Payroll using idx_payroll_period (pay_year=2026, pay_month=9)  (cost=113 rows=400) (actual time=0.0855..0.467 rows=400 loops=1)"
+ },
+ "C1 one employee attendance (control)": {
+  "explain": [
+   {
+    "table": "Attendance",
+    "type": "range",
+    "key": "uq_att_emp_date",
+    "rows": "22",
+    "Extra": "Using index condition"
+   }
+  ],
+  "median_ms": 0.07,
+  "access": "-> Index range scan on Attendance using uq_att_emp_date over (employee_id = 123 AND '2026-09-01' <= attendance_date <= '2026-09-30'), with index condition: ((Attendance.e"
+ },
+ "C2 payslip lookup (control)": {
+  "explain": [
+   {
+    "table": "Payroll",
+    "type": "const",
+    "key": "uq_payroll_emp_period",
+    "rows": "1",
+    "Extra": "NULL"
+   }
+  ],
+  "median_ms": 0.0,
+  "access": ""
+ }
+}

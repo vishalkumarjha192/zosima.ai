@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Departments{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Departments</h1>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#deptModal" data-dept=""><i class="bi bi-plus-lg me-1"></i>Add department</button></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Department</th><th>Location</th><th>Head</th><th>Active staff</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>{% for d in rows %}<tr><td class="fw-semibold">{{ d.department_name }}</td><td>{{ d.location or '-' }}</td><td>{{ d.head_name or '-' }}</td><td>{{ d.headcount }}</td>
+    <td class="text-end"><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#deptModal"
+        data-id="{{ d.department_id }}" data-name="{{ d.department_name }}" data-location="{{ d.location or '' }}" data-head="{{ d.head_employee_id or '' }}">Edit</button>
+      <form method="post" action="{{ url_for('hr.department_delete', department_id=d.department_id) }}" class="d-inline">{{ m.csrf() }}
+        <button class="btn btn-sm btn-outline-danger" data-confirm="Delete this department? This only works when it has no employees.">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted py-4">No departments.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="modal fade" id="deptModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><form method="post" action="{{ url_for('hr.department_save') }}" class="modal-content needs-validation" novalidate>
+  {{ m.csrf() }}<input type="hidden" name="department_id" id="d_id">
+  <div class="modal-header"><h5 class="modal-title" id="d_title">Department</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body vstack gap-3">
+    <div><label class="form-label" for="d_name">Name</label><input class="form-control" id="d_name" name="department_name" maxlength="80" required></div>
+    <div><label class="form-label" for="d_loc">Location</label><input class="form-control" id="d_loc" name="location" maxlength="80"></div>
+    <div><label class="form-label" for="d_head">Department head</label><select class="form-select" id="d_head" name="head_employee_id"><option value="">None</option>
+      {% for p in people %}<option value="{{ p.employee_id }}">{{ p.name }} ({{ p.employee_code }})</option>{% endfor %}</select></div></div>
+  <div class="modal-footer"><button class="btn btn-primary">Save</button></div></form></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('deptModal').addEventListener('show.bs.modal', e => { const b = e.relatedTarget, g = k => b.dataset[k] || '';
+  document.getElementById('d_id').value = g('id'); document.getElementById('d_name').value = g('name');
+  document.getElementById('d_loc').value = g('location'); document.getElementById('d_head').value = g('head');
+  document.getElementById('d_title').textContent = g('id') ? 'Edit department' : 'Add department'; });
+</script>
+{% endblock %}

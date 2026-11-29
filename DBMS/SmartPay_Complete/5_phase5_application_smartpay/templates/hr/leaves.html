@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Leave requests{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Leave requests</h1>
+<ul class="nav nav-pills mb-3">
+  {% for label, val in [('All', ''), ('Pending', 'Pending'), ('Approved', 'Approved'), ('Rejected', 'Rejected'), ('Cancelled', 'Cancelled')] %}
+    <li class="nav-item"><a class="nav-link {{ 'active' if status == val }}" href="{{ url_for('hr.leaves', status=val) }}">{{ label }}</a></li>{% endfor %}
+</ul>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th><th style="min-width:260px">Review</th></tr></thead>
+  <tbody>{% for l in rows %}<tr><td>{{ l.name }}<div class="small text-muted">{{ l.employee_code }}</div></td><td>{{ l.leave_type }}</td>
+    <td>{{ l.start_date|dt }}<br><span class="text-muted small">to {{ l.end_date|dt }}</span></td><td>{{ l.total_days }}</td><td class="small">{{ l.reason }}</td>
+    <td>{{ m.badge(l.status) }}{% if l.review_remarks %}<div class="small text-muted">{{ l.review_remarks }}</div>{% endif %}</td>
+    <td>{% if l.status == 'Pending' %}
+        {% if l.employee_id == my_employee_id %}<span class="text-muted small">Your own request: another HR user must review it.</span>
+        {% else %}<form method="post" action="{{ url_for('hr.leave_review', leave_id=l.leave_id) }}" class="d-flex gap-1">{{ m.csrf() }}
+          <input class="form-control form-control-sm" name="remarks" maxlength="255" placeholder="Remarks (optional)" aria-label="Remarks">
+          <button name="decision" value="Approved" class="btn btn-sm btn-success">Approve</button>
+          <button name="decision" value="Rejected" class="btn btn-sm btn-outline-danger">Reject</button></form>{% endif %}
+      {% else %}<span class="small text-muted">{{ l.reviewed_on|dt if l.reviewed_on else '' }}</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="text-center text-muted py-4">No leave requests.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

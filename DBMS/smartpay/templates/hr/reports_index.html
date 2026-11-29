@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Reports</h1><p class="text-muted">Attendance, payroll and leave reports. Every report can be exported as CSV.</p>
+<div class="row g-3">
+  {% for slug, r in reports.items() %}
+  <div class="col-md-6 col-xl-4"><a class="card h-100 text-decoration-none report-card" href="{{ url_for('hr.report', slug=slug) }}"><div class="card-body d-flex gap-3">
+    <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-{{ r.icon }}"></i></div>
+    <div><div class="fw-semibold text-body">{{ r.title }}</div><div class="small text-muted">{{ r.help }}</div></div></div></a></div>
+  {% endfor %}
+  <div class="col-md-6 col-xl-4"><a class="card h-100 text-decoration-none report-card" href="{{ url_for('hr.payroll') }}"><div class="card-body d-flex gap-3">
+    <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-receipt"></i></div>
+    <div><div class="fw-semibold text-body">Individual salary slips</div><div class="small text-muted">Open the payroll register and click “Slip” on any employee.</div></div></div></a></div>
+</div>
+{% endblock %}

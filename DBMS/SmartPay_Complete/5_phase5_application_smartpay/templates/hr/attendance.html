@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Attendance</h1>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#attModal" data-id=""><i class="bi bi-plus-lg me-1"></i>Add record</button></div>
+<form class="card card-body mb-3" method="get"><div class="row g-2 align-items-end">
+  <div class="col-6 col-md-2"><label class="form-label small" for="date_from">From</label><input class="form-control" type="date" id="date_from" name="date_from" value="{{ d_from }}"></div>
+  <div class="col-6 col-md-2"><label class="form-label small" for="date_to">To</label><input class="form-control" type="date" id="date_to" name="date_to" value="{{ d_to }}"></div>
+  <div class="col-md-3"><label class="form-label small" for="employee">Employee</label><select class="form-select" id="employee" name="employee"><option value="0">All</option>
+    {% for p in people %}<option value="{{ p.employee_id }}" {{ 'selected' if p.employee_id == emp }}>{{ p.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><label class="form-label small" for="status">Status</label><select class="form-select" id="status" name="status"><option value="">All</option>
+    {% for s in statuses %}<option {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-2 d-grid"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> Filter</button></div></div></form>
+<div class="card"><div class="card-header d-flex justify-content-between align-items-center"><span>{{ rows|length }} record(s)</span>
+  <input class="form-control form-control-sm w-auto" placeholder="Quick filter…" data-filter-table="attTable" aria-label="Quick filter"></div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0" id="attTable">
+  <thead><tr><th>Date</th><th>Employee</th><th>Status</th><th>In</th><th>Out</th><th>Hours</th><th>Late</th><th>Remarks</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.attendance_date|dt }}</td><td>{{ r.name }} <span class="text-muted small">{{ r.employee_code }}</span></td><td>{{ m.badge(r.status) }}</td>
+    <td>{{ r.check_in_time|hhmm }}</td><td>{{ r.check_out_time|hhmm }}</td><td>{{ r.work_hours if r.work_hours is not none else '-' }}</td>
+    <td>{% if r.is_late %}<span class="badge text-bg-warning">Late</span>{% endif %}</td><td class="small text-muted">{{ r.remarks or '' }}</td>
+    <td class="text-end"><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#attModal" data-id="{{ r.attendance_id }}"
+        data-employee="{{ r.employee_id }}" data-date="{{ r.attendance_date }}" data-status="{{ r.status }}"
+        data-in="{{ r.check_in_time|hhmm if r.check_in_time else '' }}" data-out="{{ r.check_out_time|hhmm if r.check_out_time else '' }}" data-remarks="{{ r.remarks or '' }}">Edit</button></td></tr>
+  {% else %}<tr><td colspan="9" class="text-center text-muted py-4">No attendance records for this selection.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="modal fade" id="attModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><form method="post" action="{{ url_for('hr.attendance_save') }}" class="modal-content needs-validation" novalidate>
+  {{ m.csrf() }}<input type="hidden" name="attendance_id" id="a_id">
+  <div class="modal-header"><h5 class="modal-title" id="a_title">Attendance</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body row g-3">
+    <div class="col-12"><label class="form-label" for="a_emp">Employee</label><select class="form-select" id="a_emp" name="employee_id" required>
+      <option value="">Choose…</option>{% for p in people %}<option value="{{ p.employee_id }}">{{ p.name }} ({{ p.employee_code }})</option>{% endfor %}</select></div>
+    <div class="col-6"><label class="form-label" for="a_date">Date</label><input class="form-control" type="date" id="a_date" name="attendance_date" max="{{ today }}" required></div>
+    <div class="col-6"><label class="form-label" for="a_status">Status</label><select class="form-select" id="a_status" name="status" required>{% for s in statuses %}<option>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-6"><label class="form-label" for="a_in">Check-in</label><input class="form-control" type="time" id="a_in" name="check_in_time"></div>
+    <div class="col-6"><label class="form-label" for="a_out">Check-out</label><input class="form-control" type="time" id="a_out" name="check_out_time"></div>
+    <div class="col-12"><label class="form-label" for="a_rem">Remarks</label><input class="form-control" id="a_rem" name="remarks" maxlength="150"></div>
+    <div class="col-12 form-text">Present and Half Day need a check-in time; other statuses must have no times. One record per employee per date.</div></div>
+  <div class="modal-footer"><button class="btn btn-primary">Save</button></div></form></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('attModal').addEventListener('show.bs.modal', e => { const b = e.relatedTarget, g = k => b.dataset[k] || '', editing = !!g('id');
+  document.getElementById('a_id').value = g('id'); document.getElementById('a_emp').value = g('employee');
+  document.getElementById('a_emp').disabled = editing; document.getElementById('a_date').readOnly = editing;
+  if (editing) { document.getElementById('a_emp').insertAdjacentHTML('afterend', '<input type="hidden" name="employee_id" id="a_emp_h" value="' + g('employee') + '">'); }
+  else { const h = document.getElementById('a_emp_h'); if (h) h.remove(); }
+  document.getElementById('a_date').value = g('date') || '{{ d_from }}'; document.getElementById('a_status').value = g('status') || 'Present';
+  document.getElementById('a_in').value = g('in'); document.getElementById('a_out').value = g('out'); document.getElementById('a_rem').value = g('remarks');
+  document.getElementById('a_title').textContent = editing ? 'Edit attendance' : 'Add attendance'; });
+</script>
+{% endblock %}

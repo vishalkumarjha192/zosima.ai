@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Salary · {{ emp.name }}{% endblock %}
+{% block content %}
+<a class="btn btn-outline-secondary btn-sm mb-3" href="{{ url_for('hr.salaries') }}"><i class="bi bi-arrow-left"></i> All salary structures</a>
+<h1 class="h3 mb-0">{{ emp.name }}</h1><div class="text-muted mb-3">{{ emp.employee_code }} · {{ emp.designation }} · {{ emp.department_name }}</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Salary history</div><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+    <thead><tr><th>From</th><th>To</th><th class="text-end">Basic</th><th class="text-end">Gross</th><th>PF %</th><th>Reason</th></tr></thead>
+    <tbody>{% for h in history %}<tr class="{{ 'table-success' if not h.effective_to }}"><td>{{ h.effective_from|dt }}</td><td>{{ h.effective_to|dt if h.effective_to else 'Current' }}</td>
+      <td class="text-end">{{ h.basic_salary|money }}</td><td class="text-end">{{ h.gross|money }}</td><td>{{ h.pf_percent }}</td><td class="small">{{ h.revision_reason }}</td></tr>
+    {% else %}<tr><td colspan="6" class="text-center text-muted py-3">No salary structure yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header">{{ 'Revise salary' if history else 'Set first salary' }}</div><div class="card-body">
+    {% if emp.employment_status != 'Active' %}<div class="alert alert-warning mb-0">Salary cannot be changed for an inactive employee.</div>
+    {% else %}
+    <form method="post" action="{{ url_for('hr.salary_revise', employee_id=emp.employee_id) }}" class="row g-2 needs-validation" novalidate>{{ m.csrf() }}
+      {% set cur = history[0] if history else None %}
+      <div class="col-6"><label class="form-label small" for="basic_salary">Basic</label><input class="form-control" type="number" id="basic_salary" name="basic_salary" min="1" step="0.01" value="{{ cur.basic_salary if cur else '' }}" required></div>
+      <div class="col-6"><label class="form-label small" for="hra">HRA</label><input class="form-control" type="number" id="hra" name="hra" min="0" step="0.01" value="{{ cur.hra if cur else 0 }}" required></div>
+      <div class="col-6"><label class="form-label small" for="special_allowance">Special allowance</label><input class="form-control" type="number" id="special_allowance" name="special_allowance" min="0" step="0.01" value="{{ cur.special_allowance if cur else 0 }}" required></div>
+      <div class="col-6"><label class="form-label small" for="other_allowance">Other allowance</label><input class="form-control" type="number" id="other_allowance" name="other_allowance" min="0" step="0.01" value="{{ cur.other_allowance if cur else 0 }}" required></div>
+      <div class="col-6"><label class="form-label small" for="pf_percent">PF % of basic</label><input class="form-control" type="number" id="pf_percent" name="pf_percent" min="0" max="100" step="0.01" value="{{ cur.pf_percent if cur else 12 }}" required></div>
+      <div class="col-6"><label class="form-label small" for="effective_from">Effective from</label><input class="form-control" type="date" id="effective_from" name="effective_from" required></div>
+      <div class="col-12"><label class="form-label small" for="revision_reason">Reason</label><input class="form-control" id="revision_reason" name="revision_reason" maxlength="100" placeholder="e.g. Annual appraisal" required></div>
+      <div class="col-12 form-text">The current row is closed the day before the effective date. Dates inside a month that already has payroll are rejected.</div>
+      <div class="col-12 d-grid"><button class="btn btn-primary">Save revision</button></div></form>{% endif %}
+  </div></div></div>
+</div>
+{% endblock %}

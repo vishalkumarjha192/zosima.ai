@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Salary slip{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <a class="btn btn-outline-secondary btn-sm" href="{{ back }}"><i class="bi bi-arrow-left"></i> Back</a>
+  <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+</div>
+<div class="card slip mx-auto" style="max-width:820px"><div class="card-body p-4">
+  <div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+    <div><h2 class="h4 mb-0">SmartPay IT Services</h2><div class="text-muted small">Salary slip · {{ slip.pay_month|monthname }} {{ slip.pay_year }}</div></div>
+    <div class="text-end small"><div>Slip no. <strong>{{ slip.slip_no }}</strong></div>
+      <div>{{ m.badge(slip.payment_status) }}{% if slip.payment_date %} on {{ slip.payment_date|dt }}{% endif %}</div></div>
+  </div>
+  <div class="row small mb-3">
+    <div class="col-sm-6"><div><span class="text-muted">Employee:</span> <strong>{{ slip.employee_name }}</strong> ({{ slip.employee_code }})</div>
+      <div><span class="text-muted">Designation:</span> {{ slip.designation }}</div>
+      <div><span class="text-muted">Department:</span> {{ slip.department_name }}</div></div>
+    <div class="col-sm-6"><div><span class="text-muted">Working days:</span> {{ slip.total_working_days }}</div>
+      <div><span class="text-muted">Present:</span> {{ slip.days_present }} · <span class="text-muted">Paid leave:</span> {{ slip.paid_leave_days }}</div>
+      <div><span class="text-muted">Loss of pay days:</span> {{ slip.lop_days }}</div></div>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6"><table class="table table-sm"><thead class="table-light"><tr><th colspan="2">Earnings (monthly structure)</th></tr></thead>
+      <tr><td>Basic</td><td class="text-end">{{ slip.basic_salary|money }}</td></tr>
+      <tr><td>HRA</td><td class="text-end">{{ slip.hra|money }}</td></tr>
+      <tr><td>Special allowance</td><td class="text-end">{{ slip.special_allowance|money }}</td></tr>
+      <tr><td>Other allowance</td><td class="text-end">{{ slip.other_allowance|money }}</td></tr>
+      <tr class="fw-semibold"><td>Gross (structure)</td><td class="text-end">{{ slip.gross_structure|money }}</td></tr>
+      <tr><td>Less: loss of pay</td><td class="text-end text-danger">- {{ slip.loss_of_pay_amount|money }}</td></tr>
+      <tr class="fw-semibold table-light"><td>Earned gross</td><td class="text-end">{{ slip.earned_gross|money }}</td></tr></table></div>
+    <div class="col-md-6"><table class="table table-sm"><thead class="table-light"><tr><th colspan="2">Deductions</th></tr></thead>
+      <tr><td>Provident fund</td><td class="text-end">{{ slip.pf_deduction|money }}</td></tr>
+      <tr><td>Income tax</td><td class="text-end">{{ slip.tax_deduction|money }}</td></tr>
+      <tr><td>Professional tax</td><td class="text-end">{{ slip.professional_tax|money }}</td></tr>
+      <tr class="fw-semibold table-light"><td>Total deductions</td>
+        <td class="text-end">{{ (slip.pf_deduction + slip.tax_deduction + slip.professional_tax)|money }}</td></tr></table></div>
+  </div>
+  <div class="net-box d-flex justify-content-between align-items-center mt-2">
+    <span class="fw-semibold">Net salary</span><span class="fs-4 fw-bold">₹ {{ slip.net_salary|money }}</span></div>
+  <p class="text-muted small mt-3 mb-0">This is a computer-generated salary slip.</p>
+</div></div>
+{% endblock %}

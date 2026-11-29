@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Salary slips{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Salary slips and payment history</h1><p class="text-muted">Click a month to open the printable slip.</p>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Month</th><th class="text-end">Gross</th><th class="text-end">Deductions</th><th class="text-end">Net salary</th><th>Payment</th><th>Paid on</th><th>Mode</th><th></th></tr></thead>
+  <tbody>{% for s in rows %}<tr><td class="fw-semibold">{{ s.pay_month|monthname }} {{ s.pay_year }}</td><td class="text-end">{{ s.gross_salary|money }}</td>
+    <td class="text-end">{{ s.total_deductions|money }}</td><td class="text-end fw-semibold">{{ s.net_salary|money }}</td><td>{{ m.badge(s.payment_status) }}</td>
+    <td>{{ s.payment_date|dt if s.payment_date else '-' }}</td><td>{{ s.payment_mode if s.payment_status == 'Paid' else '-' }}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('employee.slip', year=s.pay_year, month=s.pay_month) }}">View slip</a></td></tr>
+  {% else %}<tr><td colspan="8" class="text-center text-muted py-4">No salary slips yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
