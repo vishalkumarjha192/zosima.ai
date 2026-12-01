@@ -11,7 +11,7 @@ Student: Vishal Kumar Jha, Roll No. 2501730124. DBMS Capstone Project (MySQL 8.0
 | `3_phase3_reports_optimization` | 3 | `reports.sql` (8 reports) and `reports_output.txt`, `indexes.sql`, benchmark scripts and results (before and after indexes) |
 | `4_phase4_security_testing` | 4 | `security.sql`, `transactions.sql` and `transactions_output.txt`, `test_cases.md` (60 tests with results), the test runner and raw results |
 | `5_phase5_application_smartpay` | 5 | The complete Flask application, `database/` (all SQL in install order), 55 automated tests, README, Windows helper scripts |
-| `6_final_report` | Report | `SmartPay_Final_Report.docx` (Word), `SmartPay_Final_Report.md` (same text), `Viva_Questions_30.md` |
+| `6_final_report` | Report | `SmartPay_Final_Report.pdf` (Pdf), `SmartPay_Final_Report.md` (same text) |
 
 ## Facts to know
 
