@@ -1,0 +1,15 @@
+test_dijkstra_matches_bellman_ford_and_array (test_algorithms.TestGraph.test_dijkstra_matches_bellman_ford_and_array) ... ok
+test_path_length_equals_distance (test_algorithms.TestGraph.test_path_length_equals_distance) ... ok
+test_dp_equals_bruteforce (test_algorithms.TestKnapsack.test_dp_equals_bruteforce) ... ok
+test_dp_never_worse_than_greedy (test_algorithms.TestKnapsack.test_dp_never_worse_than_greedy) ... ok
+test_all_trips_deliver_each_parcel_once (test_algorithms.TestPipeline.test_all_trips_deliver_each_parcel_once) ... ok
+test_plan_respects_capacity_and_visits_all_selected (test_algorithms.TestPipeline.test_plan_respects_capacity_and_visits_all_selected) ... ok
+test_all_sorters_match_builtin (test_algorithms.TestSorting.test_all_sorters_match_builtin) ... ok
+test_order_is_deadline_then_priority (test_algorithms.TestSorting.test_order_is_deadline_then_priority) ... ok
+test_nn_valid_tour_and_ratio (test_algorithms.TestTSP.test_nn_valid_tour_and_ratio) ... ok
+test_two_opt_never_worse (test_algorithms.TestTSP.test_two_opt_never_worse) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.097s
+
+OK

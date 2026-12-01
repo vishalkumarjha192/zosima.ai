@@ -1,0 +1,5 @@
+# Core algorithms + dashboard use only the Python standard library (Python 3.9+).
+# Needed only for charts (--benchmark / route maps) and the PDF report:
+matplotlib>=3.5
+reportlab>=3.6
+# Optional (only to re-take dashboard screenshots): playwright

@@ -1,0 +1,38 @@
+==============================================================================
+ SMART COURIER PLANNER   dataset=large   parcels=300   nodes=100  edges=190   capacity=120 kg
+==============================================================================
+
+########  TRIP 1  (300 parcels pending)  ########
+
+[Phase 2a] Sorted by deadline, then priority (merge sort) - first 10 of 300:
+   rank  parcel  dest              kg  prio  deadline  value
+      1  P120    Stop-77            9   5      2.0h     146
+      2  P1      Stop-68            6   5      2.5h     145
+      3  P173    Stop-77            2   4      2.5h     125
+      4  P281    Stop-56            1   4      2.5h     125
+      5  P231    Stop-71            8   2      2.5h      85
+      6  P181    Green Park         2   1      2.5h      65
+      7  P48     Stop-49            9   4      3.0h     125
+      8  P101    Stop-74            4   1      3.0h      65
+      9  P132    Stop-51            3   4      3.5h     124
+     10  P225    Rajouri Garden     8   4      3.5h     124
+
+[Phase 2b] 0/1 knapsack DP  (capacity 120 kg)
+   -> optimal value 6824  (greedy heuristic would give 6789)
+   -> 65 parcels loaded, 120/120 kg: P173, P281, P132, P178, P185, P83, P282, P41, P176, P219, P194, P206, P76, P240, P294, P289, P213, P32, P25, P2, P164, P252, P124, P52, P56, P257, P241, P245, P29, P38, P165, P70, P129, P77, P116, P128, P192, P209, P234, P20, P208, P276, P215, P171, P175, P66, P272, P74, P261, P158, P201, P75, P11, P86, P191, P35, P149, P163, P49, P61, P275, P122, P259, P242, P154
+
+[Phase 3a] Dijkstra shortest-path distance matrix between 52 stops (km):
+   (52 x 52 matrix computed - omitted for brevity)
+
+[Phase 3b] Nearest-neighbour route + 2-opt:
+   Central Depot -> Stop-41 -> Narela -> Rohini -> Mehrauli -> Stop-97 -> Stop-89 -> Badarpur -> Najafgarh -> Stop-99 -> ... -> Central Depot
+   nearest-neighbour length : 791.3 km
+   after 2-opt              : 611.3 km
+   estimated trip time      : 28.7 h  (speed 25.0 km/h, 5.0 min per stop)
+   parcels delivered late   : 33 of 65
+
+   runtime (ms): sorting=0.462, knapsack_dp=1.803, dijkstra=1.997, nearest_neighbour=0.054, two_opt=0.545
+
+235 parcels still waiting for a later trip.
+
+Route map saved: outputs/charts/route_large.png

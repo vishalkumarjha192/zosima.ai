@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Smart Courier Planner – DAA Capstone</title>
+    <style>
+      :root {
+        --bg: #f4f6fb;
+        --card: #fff;
+        --ink: #0f172a;
+        --mute: #64748b;
+        --line: #e2e8f0;
+        --brand: #2563eb;
+        --brand2: #1e40af;
+        --ok: #16a34a;
+        --bad: #dc2626;
+        --warn: #d97706;
+        --violet: #7c3aed;
+        --chip: #eef2ff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1220;
+          --card: #131c2e;
+          --ink: #e5e9f2;
+          --mute: #94a3b8;
+          --line: #243049;
+          --chip: #1c2a4a;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.5 -apple-system,
+          "Segoe UI",
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      header {
+        background: linear-gradient(120deg, #1e3a8a, #2563eb 60%, #7c3aed);
+        color: #fff;
+        padding: 18px 28px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 21px;
+        letter-spacing: 0.2px;
+      }
+      header p {
+        margin: 2px 0 0;
+        opacity: 0.85;
+        font-size: 12.5px;
+      }
+      .who {
+        font-size: 12.5px;
+        text-align: right;
+        opacity: 0.95;
+        line-height: 1.45;
+      }
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 18px 20px 40px;
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 16px;
+        align-items: end;
+      }
+      .controls label {
+        display: flex;
+        flex-direction: column;
+        font-size: 11.5px;
+        color: var(--mute);
+        gap: 3px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .controls label.inline {
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        text-transform: none;
+        font-size: 13px;
+        color: var(--ink);
+        font-weight: 500;
+        padding-bottom: 6px;
+      }
+      select,
+      input[type="number"] {
+        padding: 7px 9px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--ink);
+        font-size: 13.5px;
+        min-width: 96px;
+      }
+      button {
+        background: var(--brand);
+        color: #fff;
+        border: 0;
+        padding: 9px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 13.5px;
+      }
+      button:hover {
+        background: var(--brand2);
+      }
+      button.ghost {
+        background: var(--chip);
+        color: var(--brand);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .kpi {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+      .kpi .l {
+        font-size: 11px;
+        color: var(--mute);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+      }
+      .kpi .v {
+        font-size: 23px;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      .kpi .s {
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 14px;
+      }
+      .tab {
+        padding: 9px 15px;
+        cursor: pointer;
+        border-radius: 8px 8px 0 0;
+        color: var(--mute);
+        font-weight: 600;
+        border: 1px solid transparent;
+        border-bottom: 0;
+      }
+      .tab.on {
+        background: var(--card);
+        color: var(--brand);
+        border-color: var(--line);
+        margin-bottom: -1px;
+      }
+      .pane {
+        display: none;
+      }
+      .pane.on {
+        display: block;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 14px;
+      }
+      @media (max-width: 900px) {
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      canvas {
+        width: 100%;
+        display: block;
+        border-radius: 8px;
+      }
+      h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+      .tbl {
+        overflow: auto;
+        max-height: 430px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 12.5px;
+      }
+      th,
+      td {
+        padding: 5px 9px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        white-space: nowrap;
+      }
+      th {
+        position: sticky;
+        top: 0;
+        background: var(--chip);
+        color: var(--ink);
+        z-index: 1;
+      }
+      td.n,
+      th.n {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      tr.sel td {
+        background: rgba(22, 163, 74, 0.12);
+      }
+      .badge {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .b-ok {
+        background: rgba(22, 163, 74, 0.15);
+        color: var(--ok);
+      }
+      .b-bad {
+        background: rgba(220, 38, 38, 0.15);
+        color: var(--bad);
+      }
+      .b-mute {
+        background: var(--chip);
+        color: var(--mute);
+      }
+      .note {
+        color: var(--mute);
+        font-size: 12.5px;
+        margin: 6px 0;
+      }
+      .seq {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        margin: 4px 0 10px;
+      }
+      .seq .st {
+        background: var(--chip);
+        border-radius: 8px;
+        padding: 3px 9px;
+        font-weight: 600;
+        font-size: 12.5px;
+      }
+      .seq .st.dep {
+        background: var(--bad);
+        color: #fff;
+      }
+      .seq .ar {
+        color: var(--mute);
+      }
+      .dp td {
+        padding: 2px 5px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-size: 11px;
+      }
+      .dp td.path {
+        outline: 2px solid var(--bad);
+        outline-offset: -2px;
+        font-weight: 700;
+      }
+      .dp th:first-child,
+      .dp td:first-child {
+        position: sticky;
+        left: 0;
+        background: var(--chip);
+        text-align: left;
+        z-index: 2;
+      }
+      .charts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+        gap: 14px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 5px 0;
+        font-size: 12.5px;
+      }
+      .bar .nm {
+        width: 130px;
+        color: var(--mute);
+      }
+      .bar .tr {
+        flex: 1;
+        background: var(--chip);
+        border-radius: 6px;
+        height: 16px;
+        overflow: hidden;
+      }
+      .bar .fi {
+        height: 100%;
+        border-radius: 6px;
+      }
+      .bar .vv {
+        width: 80px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .err {
+        background: rgba(220, 38, 38, 0.12);
+        color: var(--bad);
+        padding: 10px 14px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        display: none;
+      }
+      .hide {
+        display: none !important;
+      }
+      footer {
+        color: var(--mute);
+        font-size: 12px;
+        text-align: center;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>🚚 Smart Courier Planner</h1>
+        <p>
+          Sorting · Dynamic Programming · Dijkstra · Nearest-Neighbour TSP —
+          integrated delivery planning
+        </p>
+      </div>
+      <div class="who">
+        <b>Vishal Kumar Jha</b> · Roll no. 2501730124<br />DAA (ETCCDA302) ·
+        Sec-E · Instructor: Ritu Devi
+      </div>
+    </header>
+    <main>
+      <div class="err" id="err"></div>
+      <div class="panel controls">
+        <label>Dataset<select id="ds"></select></label>
+        <label
+          >Sorting algorithm<select id="sorter">
+            <option value="merge">Merge sort (default)</option>
+            <option value="quick">Quick sort</option>
+            <option value="heap">Heap sort</option>
+            <option value="insertion">Insertion sort</option>
+            <option value="timsort">Python Timsort</option>
+          </select></label
+        >
+        <label
+          >Van capacity (kg)<input
+            id="cap"
+            type="number"
+            min="10"
+            max="2000"
+            placeholder="dataset default"
+        /></label>
+        <span id="rand" class="hide" style="display: flex; gap: 12px">
+          <label
+            >Locations<input id="rn" type="number" value="40" min="5" max="400"
+          /></label>
+          <label
+            >Parcels<input id="rp" type="number" value="80" min="1" max="2000"
+          /></label>
+          <label>Seed<input id="rs" type="number" value="1" /></label>
+        </span>
+        <label class="inline"
+          ><input id="opt" type="checkbox" checked /> 2-opt improvement</label
+        >
+        <label class="inline"
+          ><input id="all" type="checkbox" /> plan all trips</label
+        >
+        <button id="run">▶ Run planner</button>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+      <div id="tripbar" class="panel hide"></div>
+
+      <div class="tabs" id="tabs">
+        <div class="tab on" data-t="map">Route map</div>
+        <div class="tab" data-t="parcels">Parcels &amp; sorting</div>
+        <div class="tab" data-t="dp">Knapsack DP</div>
+        <div class="tab" data-t="route">Route &amp; schedule</div>
+        <div class="tab" data-t="perf">Performance</div>
+      </div>
+
+      <section class="pane on" id="p-map">
+        <div class="grid2">
+          <div class="panel">
+            <h3>Delivery route on the road graph</h3>
+            <canvas id="map" height="560"></canvas>
+            <div class="note">
+              ■ depot &nbsp; ● delivery stop (number = visiting order) &nbsp;
+              blue lines = Dijkstra shortest road paths between consecutive
+              stops.
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Visiting order</h3>
+            <div class="seq" id="seq"></div>
+            <div id="legs" class="tbl"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="p-parcels">
+        <div class="panel">
+          <h3>Parcels sorted by deadline, then priority</h3>
+          <div class="note" id="sortnote"></div>
+          <div class="tbl" id="ptable" style="max-height: 560px"></div>
+        </div>
+      </section>
+
+      <section class="pane" id="p-dp">
+        <div class="panel">
+          <h3>0/1 knapsack – DP table dp[i][c]</h3>
+          <div class="note" id="dpnote"></div>
+          <div class="tbl" style="max-height: 560px" id="dptable"></div>
+        </div>
+      </section>
+
+      <section class="pane" id="p-route">
+        <div class="grid2">
+          <div class="panel">
+            <h3>Stop schedule (ETA vs. deadlines)</h3>
+            <div class="tbl" id="sched"></div>
+          </div>
+          <div class="panel">
+            <h3>Dijkstra distance matrix (km)</h3>
+            <div class="tbl" id="matrix"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="p-perf">
+        <div class="panel">
+          <h3>This run – runtime of every algorithmic step</h3>
+          <div id="stagebars"></div>
+        </div>
+        <div class="panel">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 10px;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <h3 style="margin: 0">Benchmark study</h3>
+            <div id="benchbtn">
+              <button class="ghost" id="rerun">↻ Re-run quick benchmark</button>
+              <button class="ghost" id="sortlive">
+                ⏱ Live sort comparison (n = 3000)
+              </button>
+            </div>
+          </div>
+          <div id="sortlivebox" class="note"></div>
+          <div class="charts" id="charts"></div>
+        </div>
+        <div class="panel">
+          <h3>Pipeline totals by dataset</h3>
+          <div class="tbl" id="pipetbl"></div>
+        </div>
+      </section>
+      <footer>
+        Design &amp; Analysis of Algorithms – Capstone · all algorithms
+        implemented from scratch in Python
+      </footer>
+    </main>
+
+    <script>
+      const STATIC = /*__STATIC__*/ null;
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      let D = null,
+        trips = [],
+        cur = 0,
+        bench = null;
+
+      async function api(path, body) {
+        if (STATIC) {
+          if (path === "/api/plan") return STATIC.plans[body.dataset];
+          if (path === "/api/benchmark") return STATIC.benchmark;
+          throw new Error(
+            "This action needs the live server:  python dashboard.py",
+          );
+        }
+        const r = await fetch(path, {
+          method: body ? "POST" : "GET",
+          headers: { "Content-Type": "application/json" },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || "request failed");
+        return j;
+      }
+      function showErr(m) {
+        const e = $("err");
+        e.textContent = m;
+        e.style.display = m ? "block" : "none";
+      }
+
+      /* ---------------- setup ---------------- */
+      const names = STATIC
+        ? Object.keys(STATIC.plans)
+        : ["small", "medium", "large", "xlarge", "random"];
+      $("ds").innerHTML = names
+        .map((n) => `<option value="${n}">${n}</option>`)
+        .join("");
+      if (STATIC) {
+        ["sorter", "cap", "opt", "all", "rerun", "sortlive"].forEach((i) => {
+          const el = $(i);
+          el.disabled = true;
+        });
+      }
+      $("ds").onchange = () => {
+        $("rand").classList.toggle("hide", $("ds").value !== "random");
+        if (STATIC) run();
+      };
+      document.querySelectorAll(".tab").forEach(
+        (t) =>
+          (t.onclick = () => {
+            document
+              .querySelectorAll(".tab")
+              .forEach((x) => x.classList.toggle("on", x === t));
+            document
+              .querySelectorAll(".pane")
+              .forEach((p) =>
+                p.classList.toggle("on", p.id === "p-" + t.dataset.t),
+              );
+            if (t.dataset.t === "map") drawMap();
+            if (t.dataset.t === "perf") drawBench();
+          }),
+      );
+      $("run").onclick = run;
+      $("rerun").onclick = async () => {
+        $("rerun").disabled = true;
+        $("rerun").textContent = "running…";
+        try {
+          bench = await api("/api/benchmark_run", {});
+          drawBench();
+        } catch (e) {
+          showErr(e.message);
+        }
+        $("rerun").disabled = false;
+        $("rerun").textContent = "↻ Re-run quick benchmark";
+      };
+      $("sortlive").onclick = async () => {
+        try {
+          const r = await api("/api/sort_compare", { n: 3000 });
+          $("sortlivebox").innerHTML =
+            `Sorting ${r.n} parcels: ` +
+            Object.entries(r.ms)
+              .map(
+                ([k, v]) => `<b>${k}</b> ${v === null ? "skipped" : v + " ms"}`,
+              )
+              .join(" · ");
+        } catch (e) {
+          showErr(e.message);
+        }
+      };
+
+      async function run() {
+        showErr("");
+        $("run").disabled = true;
+        $("run").textContent = "planning…";
+        try {
+          const body = {
+            dataset: $("ds").value,
+            sorter: $("sorter").value,
+            two_opt: $("opt").checked,
+            all_trips: $("all").checked,
+          };
+          if ($("cap").value) body.capacity = +$("cap").value;
+          if (body.dataset === "random")
+            body.generate = {
+              nodes: +$("rn").value,
+              parcels: +$("rp").value,
+              seed: +$("rs").value,
+              capacity: +$("cap").value || 60,
+            };
+          const r = await api("/api/plan", body);
+          D = r.dataset;
+          trips = r.trips;
+          cur = 0;
+          render(r.pending);
+        } catch (e) {
+          showErr(e.message);
+        }
+        $("run").disabled = false;
+        $("run").textContent = "▶ Run planner";
+      }
+
+      /* ---------------- rendering ---------------- */
+      const T = () => trips[cur];
+      function render(pending) {
+        const t = T(),
+          nm = (i) => D.graph.nodes[i].name;
+        const sumV = trips.reduce((a, x) => a + x.total_value, 0),
+          sumKm = trips.reduce((a, x) => a + x.route_length, 0);
+        const kp = [
+          [
+            "Parcels",
+            D.parcels.length,
+            `${trips.length} trip(s) planned${pending ? `, ${pending} left` : ""}`,
+          ],
+          [
+            "Loaded (trip " + (cur + 1) + ")",
+            t.selected.length,
+            `${t.weight_used}/${t.capacity} kg`,
+          ],
+          ["Total value", t.total_value, `greedy: ${t.greedy_value}`],
+          [
+            "Route length",
+            t.route_length + " km",
+            t.two_opt ? `NN ${t.nn_length} km → 2-opt` : "nearest neighbour",
+          ],
+          ["Trip time", t.total_time_h + " h", `${t.stops.length - 1} stops`],
+          ["Late parcels", t.late_count, `of ${t.deliveries.length}`],
+          [
+            "Planning time",
+            Object.values(t.timings_ms)
+              .reduce((a, b) => a + b, 0)
+              .toFixed(2) + " ms",
+            t.sorter + " sort",
+          ],
+        ];
+        $("kpis").innerHTML = kp
+          .map(
+            (k) =>
+              `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`,
+          )
+          .join("");
+        const tb = $("tripbar");
+        if (trips.length > 1) {
+          tb.classList.remove("hide");
+          tb.innerHTML =
+            "<b>Trip:</b> " +
+            trips
+              .map(
+                (x, i) =>
+                  `<button class="${i === cur ? "" : "ghost"}" style="padding:4px 11px;margin:2px" data-i="${i}">${i + 1}</button>`,
+              )
+              .join("");
+          tb.querySelectorAll("button").forEach(
+            (b) =>
+              (b.onclick = () => {
+                cur = +b.dataset.i;
+                render(pending);
+              }),
+          );
+        } else tb.classList.add("hide");
+        // route sequence
+        $("seq").innerHTML = t.route_nodes
+          .map(
+            (n, i) =>
+              `<span class="st ${n === 0 ? "dep" : ""}">${esc(nm(n))}</span>` +
+              (i < t.route_nodes.length - 1 ? '<span class="ar">→</span>' : ""),
+          )
+          .join("");
+        $("legs").innerHTML =
+          "<table><tr><th>#</th><th>From → To</th><th>Shortest road path (Dijkstra)</th></tr>" +
+          t.legs
+            .map(
+              (l, i) =>
+                `<tr><td>${i + 1}</td><td>${esc(nm(l.from))} → ${esc(nm(l.to))}</td><td>${l.path.map((n) => esc(D.graph.nodes[n].name)).join(" › ")}</td></tr>`,
+            )
+            .join("") +
+          "</table>";
+        // parcels
+        const sel = new Set(t.selected.map((p) => p.id)),
+          by = {};
+        D.parcels.forEach((p) => (by[p.id] = p));
+        const ids = t.sorted_ids,
+          lim = Math.min(ids.length, 400);
+        $("sortnote").textContent =
+          `Order produced by ${t.sorter} sort on key (deadline ↑, priority ↓). Green rows are loaded on trip ${cur + 1}. ${ids.length > lim ? `Showing first ${lim} of ${ids.length}.` : ""}`;
+        $("ptable").innerHTML =
+          '<table><tr><th class="n">Rank</th><th>Parcel</th><th>Destination</th><th class="n">kg</th><th class="n">Priority</th><th class="n">Deadline (h)</th><th class="n">Value</th><th>Loaded</th></tr>' +
+          ids
+            .slice(0, lim)
+            .map((id, i) => {
+              const p = by[id];
+              return `<tr class="${sel.has(id) ? "sel" : ""}"><td class="n">${i + 1}</td><td>P${p.id}</td><td>${esc(nm(p.dest))}</td><td class="n">${p.weight}</td><td class="n">${p.priority}</td><td class="n">${p.deadline}</td><td class="n">${p.value}</td><td>${sel.has(id) ? '<span class="badge b-ok">yes</span>' : '<span class="badge b-mute">no</span>'}</td></tr>`;
+            })
+            .join("") +
+          "</table>";
+        renderDP(t);
+        renderRoute(t);
+        renderStages(t);
+        drawMap();
+        drawBench();
+      }
+      function renderDP(t) {
+        if (!t.dp_table) {
+          $("dpnote").textContent =
+            "DP table not shown – it is too large for the browser (n × W > 40 000). The selected parcels and optimal value are still computed.";
+          $("dptable").innerHTML = "";
+          return;
+        }
+        const dp = t.dp_table,
+          it = t.dp_items,
+          W = t.capacity,
+          n = it.length;
+        const path = new Set();
+        let c = W;
+        for (let i = n; i > 0; i--) {
+          if (dp[i][c] !== dp[i - 1][c]) {
+            path.add(i + "," + c);
+            c -= it[i - 1].w;
+          }
+        }
+        const mx = dp[n][W] || 1;
+        $("dpnote").innerHTML =
+          `Rows = parcels in sorted order, columns = capacity c (kg). Optimal value = <b>dp[${n}][${W}] = ${dp[n][W]}</b>. Red outlines mark the trace-back: cells where a parcel was taken.`;
+        let h =
+          '<table class="dp"><tr><th>item \\ c</th>' +
+          Array.from(
+            { length: W + 1 },
+            (_, c) => `<th class="n">${c}</th>`,
+          ).join("") +
+          "</tr>";
+        for (let i = 0; i <= n; i++) {
+          h += `<tr><td>${i === 0 ? "—" : `P${it[i - 1].id} (w${it[i - 1].w}, v${it[i - 1].v})`}</td>`;
+          for (let c = 0; c <= W; c++) {
+            const a = dp[i][c] / mx;
+            h += `<td class="${path.has(i + "," + c) ? "path" : ""}" style="background:rgba(37,99,235,${(a * 0.55).toFixed(2)})">${dp[i][c]}</td>`;
+          }
+          h += "</tr>";
+        }
+        $("dptable").innerHTML = h + "</table>";
+      }
+      function renderRoute(t) {
+        $("sched").innerHTML =
+          '<table><tr><th>#</th><th>Stop</th><th class="n">Leg km</th><th class="n">Arrive (h)</th><th>Parcels (status)</th></tr>' +
+          t.schedule
+            .map((s, i) => {
+              const ps = s.parcels
+                .map((id) => {
+                  const d = t.deliveries.find((x) => x.parcel === id);
+                  return `P${id} <span class="badge ${d.on_time ? "b-ok" : "b-bad"}">${d.on_time ? "on time" : "late"}</span>`;
+                })
+                .join(" ");
+              return `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td class="n">${s.leg_km}</td><td class="n">${s.arrive_h}</td><td>${ps}</td></tr>`;
+            })
+            .join("") +
+          `<tr><td></td><td><b>Return to depot</b></td><td class="n">${t.matrix[t.tour[t.tour.length - 1]][0].toFixed(1)}</td><td class="n">${t.total_time_h}</td><td></td></tr></table>`;
+        const m = t.matrix,
+          k = Math.min(m.length, 25);
+        $("matrix").innerHTML =
+          "<table><tr><th></th>" +
+          m
+            .slice(0, k)
+            .map((_, j) => `<th class="n">${j}</th>`)
+            .join("") +
+          "</tr>" +
+          m
+            .slice(0, k)
+            .map(
+              (row, i) =>
+                `<tr><th>${i} ${esc(t.stops[i].name.slice(0, 12))}</th>` +
+                row
+                  .slice(0, k)
+                  .map((x) => `<td class="n">${x.toFixed(1)}</td>`)
+                  .join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</table>" +
+          (m.length > k
+            ? `<div class="note">Showing ${k}×${k} of ${m.length}×${m.length}.</div>`
+            : "");
+      }
+      function renderStages(t) {
+        const cols = {
+          sorting: "#2563eb",
+          knapsack_dp: "#16a34a",
+          dijkstra: "#d97706",
+          nearest_neighbour: "#7c3aed",
+          two_opt: "#dc2626",
+        };
+        const lbl = {
+          sorting: "Sorting",
+          knapsack_dp: "Knapsack DP",
+          dijkstra: "Dijkstra matrix",
+          nearest_neighbour: "Nearest neighbour",
+          two_opt: "2-opt",
+        };
+        const e = Object.entries(t.timings_ms),
+          mx = Math.max(...e.map((x) => x[1])) || 1;
+        $("stagebars").innerHTML = e
+          .map(
+            ([k, v]) =>
+              `<div class="bar"><div class="nm">${lbl[k] || k}</div><div class="tr"><div class="fi" style="width:${Math.max(2, (v / mx) * 100)}%;background:${cols[k] || "#2563eb"}"></div></div><div class="vv">${v.toFixed(3)} ms</div></div>`,
+          )
+          .join("");
+      }
+
+      /* ---------------- map ---------------- */
+      function setup(c, h) {
+        const dpr = window.devicePixelRatio || 1,
+          w = c.clientWidth;
+        c.width = w * dpr;
+        c.height = h * dpr;
+        const x = c.getContext("2d");
+        x.scale(dpr, dpr);
+        return [x, w, h];
+      }
+      const css = (n) =>
+        getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+      function drawMap() {
+        if (!D || !$("p-map").classList.contains("on")) return;
+        const c = $("map"),
+          [x, w, h] = setup(c, 560),
+          g = D.graph,
+          t = T(),
+          pad = 26;
+        const xs = g.nodes.map((n) => n.x),
+          ys = g.nodes.map((n) => n.y),
+          x0 = Math.min(...xs),
+          x1 = Math.max(...xs),
+          y0 = Math.min(...ys),
+          y1 = Math.max(...ys);
+        const sc = Math.min(
+            (w - 2 * pad) / (x1 - x0 || 1),
+            (h - 2 * pad) / (y1 - y0 || 1),
+          ),
+          ox = (w - (x1 - x0) * sc) / 2,
+          oy = (h - (y1 - y0) * sc) / 2;
+        const P = (n) => [
+          ox + (g.nodes[n].x - x0) * sc,
+          h - (oy + (g.nodes[n].y - y0) * sc),
+        ];
+        x.clearRect(0, 0, w, h);
+        x.strokeStyle = css("--line");
+        x.lineWidth = 1;
+        g.edges.forEach(([u, v]) => {
+          const a = P(u),
+            b = P(v);
+          x.beginPath();
+          x.moveTo(...a);
+          x.lineTo(...b);
+          x.stroke();
+        });
+        x.fillStyle = css("--mute");
+        g.nodes.forEach((n) => {
+          const p = P(n.id);
+          x.beginPath();
+          x.arc(p[0], p[1], g.nodes.length > 150 ? 1.6 : 2.6, 0, 7);
+          x.fill();
+        });
+        x.strokeStyle = "#2563eb";
+        x.lineWidth = 3;
+        x.lineJoin = "round";
+        t.legs.forEach((l) => {
+          x.beginPath();
+          l.path.forEach((n, i) => {
+            const p = P(n);
+            i ? x.lineTo(...p) : x.moveTo(...p);
+          });
+          x.stroke();
+          if (l.path.length > 1) {
+            const a = P(l.path[l.path.length - 2]),
+              b = P(l.path[l.path.length - 1]),
+              m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+              an = Math.atan2(b[1] - a[1], b[0] - a[0]);
+            x.save();
+            x.translate(...m);
+            x.rotate(an);
+            x.fillStyle = "#2563eb";
+            x.beginPath();
+            x.moveTo(6, 0);
+            x.lineTo(-4, -4.5);
+            x.lineTo(-4, 4.5);
+            x.fill();
+            x.restore();
+          }
+        });
+        const order = {};
+        t.route_nodes.slice(0, -1).forEach((n, i) => (order[n] = i));
+        const small = t.stops.length <= 40;
+        t.stops.forEach((s) => {
+          const p = P(s.node);
+          if (s.node === 0) {
+            x.fillStyle = "#dc2626";
+            x.fillRect(p[0] - 8, p[1] - 8, 16, 16);
+            x.font = "bold 11px sans-serif";
+            x.fillText("DEPOT", p[0] + 11, p[1] - 9);
+          } else {
+            x.fillStyle = "#16a34a";
+            x.beginPath();
+            x.arc(p[0], p[1], small ? 10 : 4, 0, 7);
+            x.fill();
+            if (small) {
+              x.fillStyle = "#fff";
+              x.font = "bold 10px sans-serif";
+              x.textAlign = "center";
+              x.textBaseline = "middle";
+              x.fillText(order[s.node], p[0], p[1] + 0.5);
+              x.textAlign = "start";
+              x.textBaseline = "alphabetic";
+            }
+          }
+          if (small && s.node !== 0 && t.stops.length <= 14) {
+            x.fillStyle = css("--ink");
+            x.font = "11px sans-serif";
+            x.fillText(g.nodes[s.node].name, p[0] + 13, p[1] + 4);
+          }
+        });
+      }
+      window.addEventListener("resize", () => {
+        drawMap();
+        drawBench();
+      });
+
+      /* ---------------- charts ---------------- */
+      function line(canvas, o) {
+        const [x, w, h] = setup(canvas, o.h || 300),
+          L = 52,
+          R = 14,
+          Tp = 34,
+          B = 44,
+          pw = w - L - R,
+          ph = h - Tp - B;
+        const all = o.series.flatMap((s) => s.pts.filter((p) => p[1] != null));
+        if (!all.length) return;
+        const f = (v, lg) => (lg ? Math.log10(Math.max(v, 1e-4)) : v);
+        let xa = all.map((p) => f(p[0], o.lx)),
+          ya = all.map((p) => f(p[1], o.ly));
+        let x0 = Math.min(...xa),
+          x1 = Math.max(...xa),
+          y0 = o.ly ? Math.floor(Math.min(...ya)) : o.y0 != null ? o.y0 : 0,
+          y1 = o.ly ? Math.ceil(Math.max(...ya)) : Math.max(...ya) * 1.08;
+        if (x1 === x0) x1 = x0 + 1;
+        if (y1 === y0) y1 = y0 + 1;
+        const X = (v) => L + ((f(v, o.lx) - x0) / (x1 - x0)) * pw,
+          Y = (v) => Tp + ph - ((f(v, o.ly) - y0) / (y1 - y0)) * ph;
+        x.clearRect(0, 0, w, h);
+        x.font = "11px sans-serif";
+        x.fillStyle = css("--ink");
+        x.font = "bold 13px sans-serif";
+        x.fillText(o.title, L, 18);
+        x.font = "11px sans-serif";
+        x.strokeStyle = css("--line");
+        x.fillStyle = css("--mute");
+        const yt = [];
+        if (o.ly) {
+          for (let e = y0; e <= y1; e++) yt.push([e, "1e" + e]);
+        } else {
+          for (let i = 0; i <= 4; i++) {
+            const v = y0 + ((y1 - y0) * i) / 4;
+            yt.push([v, v >= 100 ? Math.round(v) : v.toFixed(1)]);
+          }
+        }
+        yt.forEach(([v, s]) => {
+          const yy = Tp + ph - ((v - y0) / (y1 - y0)) * ph;
+          x.beginPath();
+          x.moveTo(L, yy);
+          x.lineTo(L + pw, yy);
+          x.stroke();
+          x.textAlign = "right";
+          x.fillText(o.ly ? fmt(Math.pow(10, v)) : s, L - 6, yy + 3);
+        });
+        const xs = [...new Set(all.map((p) => p[0]))].sort((a, b) => a - b);
+        const step = Math.ceil(xs.length / 7);
+        x.textAlign = "center";
+        xs.forEach((v, i) => {
+          if (i % step === 0 || i === xs.length - 1)
+            x.fillText(v, X(v), Tp + ph + 14);
+        });
+        x.fillText(o.xl, L + pw / 2, h - 6);
+        x.save();
+        x.translate(12, Tp + ph / 2);
+        x.rotate(-Math.PI / 2);
+        x.fillText(o.yl, 0, 0);
+        x.restore();
+        o.series.forEach((s, si) => {
+          x.strokeStyle = s.c;
+          x.fillStyle = s.c;
+          x.lineWidth = 2;
+          x.beginPath();
+          let st = false;
+          s.pts.forEach((p) => {
+            if (p[1] == null) return;
+            const a = X(p[0]),
+              b = Y(p[1]);
+            st ? x.lineTo(a, b) : x.moveTo(a, b);
+            st = true;
+          });
+          x.stroke();
+          s.pts.forEach((p) => {
+            if (p[1] == null) return;
+            x.beginPath();
+            x.arc(X(p[0]), Y(p[1]), 3, 0, 7);
+            x.fill();
+          });
+          x.textAlign = "left";
+          x.fillRect(L + 8 + si * 0, Tp + 6 + si * 14, 10, 3);
+          x.fillStyle = css("--ink");
+          x.fillText(s.n, L + 24, Tp + 11 + si * 14);
+        });
+      }
+      const fmt = (v) =>
+        v >= 1000 ? v / 1000 + "k" : v < 1 ? +v.toPrecision(1) : Math.round(v);
+      function chartCard(id) {
+        return `<div class="panel" style="margin:0"><canvas id="${id}"></canvas></div>`;
+      }
+      function drawBench() {
+        if (!$("p-perf").classList.contains("on")) return;
+        const go = (b) => {
+          bench = b;
+          const col = ["#2563eb", "#16a34a", "#d97706", "#dc2626", "#7c3aed"];
+          $("charts").innerHTML = ["c1", "c2", "c3", "c4", "c5"]
+            .map(chartCard)
+            .join("");
+          const s = b.sorting;
+          line($("c1"), {
+            title: "Sorting runtime",
+            xl: "parcels n",
+            yl: "ms",
+            lx: 1,
+            ly: 1,
+            series: Object.entries(s.series).map(([k, v], i) => ({
+              n: k,
+              c: col[i % 5],
+              pts: s.sizes.map((n, j) => [n, v[j]]),
+            })),
+          });
+          const k = b.knapsack;
+          line($("c2"), {
+            title: "Knapsack DP vs greedy (growth in n)",
+            xl: "parcels n",
+            yl: "ms",
+            lx: 0,
+            ly: 1,
+            series: [
+              {
+                n: "DP O(nW)",
+                c: col[0],
+                pts: k.n_sweep.n.map((n, j) => [n, k.n_sweep.dp_ms[j]]),
+              },
+              {
+                n: "greedy",
+                c: col[2],
+                pts: k.n_sweep.n.map((n, j) => [n, k.n_sweep.greedy_ms[j]]),
+              },
+            ],
+          });
+          const d = b.dijkstra;
+          line($("c3"), {
+            title: "Dijkstra: heap vs array",
+            xl: "nodes V",
+            yl: "ms",
+            lx: 1,
+            ly: 1,
+            series: [
+              {
+                n: "binary heap",
+                c: col[0],
+                pts: d.sizes.map((n, j) => [n, d.heap_ms[j]]),
+              },
+              {
+                n: "array O(V²)",
+                c: col[3],
+                pts: d.sizes.map((n, j) => [n, d.array_ms[j]]),
+              },
+            ],
+          });
+          const t = b.tsp;
+          line($("c4"), {
+            title: "Route planning runtime",
+            xl: "stops k",
+            yl: "ms",
+            lx: 0,
+            ly: 1,
+            series: [
+              {
+                n: "distance matrix",
+                c: col[4],
+                pts: t.stops.map((n, j) => [n, t.matrix_ms[j]]),
+              },
+              {
+                n: "2-opt",
+                c: col[3],
+                pts: t.stops.map((n, j) => [n, t.two_opt_ms[j]]),
+              },
+              {
+                n: "nearest neighbour",
+                c: col[1],
+                pts: t.stops.map((n, j) => [n, t.nn_ms[j]]),
+              },
+            ],
+          });
+          const a = b.approx;
+          line($("c5"), {
+            title: "Tour length ÷ optimal (brute force)",
+            xl: "stops",
+            yl: "ratio",
+            lx: 0,
+            ly: 0,
+            y0: 0.95,
+            series: [
+              {
+                n: "NN mean",
+                c: col[0],
+                pts: a.k.map((n, j) => [n, a.nn_mean[j]]),
+              },
+              {
+                n: "NN worst",
+                c: col[2],
+                pts: a.k.map((n, j) => [n, a.nn_max[j]]),
+              },
+              {
+                n: "NN+2-opt mean",
+                c: col[1],
+                pts: a.k.map((n, j) => [n, a.opt2_mean[j]]),
+              },
+            ],
+          });
+          const p = b.pipeline;
+          $("pipetbl").innerHTML =
+            '<table><tr><th>Dataset</th><th class="n">Parcels</th><th class="n">Nodes</th><th class="n">Stops</th><th class="n">Sorting</th><th class="n">Knapsack</th><th class="n">Dijkstra</th><th class="n">NN</th><th class="n">2-opt</th><th class="n">Total (ms)</th><th class="n">NN km</th><th class="n">2-opt km</th></tr>' +
+            Object.entries(p)
+              .map(
+                ([n, r]) =>
+                  `<tr><td><b>${n}</b></td><td class="n">${r.parcels}</td><td class="n">${r.nodes}</td><td class="n">${r.stops}</td>${["sorting", "knapsack_dp", "dijkstra", "nearest_neighbour", "two_opt"].map((q) => `<td class="n">${(r.timings_ms[q] || 0).toFixed(2)}</td>`).join("")}<td class="n"><b>${r.total_ms.toFixed(2)}</b></td><td class="n">${r.route_nn}</td><td class="n">${r.route_2opt}</td></tr>`,
+              )
+              .join("") +
+            "</table>";
+        };
+        if (bench) go(bench);
+        else
+          api("/api/benchmark")
+            .then(go)
+            .catch((e) => showErr(e.message));
+      }
+      run();
+    </script>
+  </body>
+</html>

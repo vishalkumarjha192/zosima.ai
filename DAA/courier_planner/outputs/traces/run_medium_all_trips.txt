@@ -1,0 +1,287 @@
+==============================================================================
+ SMART COURIER PLANNER   dataset=medium   parcels=60   nodes=30  edges=58   capacity=60 kg
+==============================================================================
+
+########  TRIP 1  (60 parcels pending)  ########
+
+[Phase 2a] Sorted by deadline, then priority (merge sort) - first 10 of 60:
+   rank  parcel  dest              kg  prio  deadline  value
+      1  P41     Greater Kailash    8   3      2.0h     106
+      2  P1      Laxmi Nagar        5   1      2.5h      65
+      3  P36     Kalkaji           10   5      3.0h     145
+      4  P22     Rohini             8   1      3.0h      65
+      5  P10     Hauz Khas          6   5      4.0h     144
+      6  P31     Nehru Place        2   4      5.5h     122
+      7  P51     Hauz Khas          5   3      5.5h     102
+      8  P23     Preet Vihar        7   1      5.5h      62
+      9  P43     Mayur Vihar        4   1      6.0h      62
+     10  P13     Kalkaji            6   5      6.5h     141
+
+[Phase 2b] 0/1 knapsack DP  (capacity 60 kg)
+   -> optimal value 2244  (greedy heuristic would give 2244)
+   -> 22 parcels loaded, 60/60 kg: P10, P31, P13, P15, P53, P7, P55, P5, P14, P3, P27, P26, P34, P39, P11, P37, P33, P42, P58, P12, P24, P40
+
+[Phase 3a] Dijkstra shortest-path distance matrix between 18 stops (km):
+   (18 x 18 matrix computed - omitted for brevity)
+
+[Phase 3b] Nearest-neighbour route:
+   Central Depot -> Defence Colony -> Malviya Nagar -> Preet Vihar -> Nehru Place -> Mayur Vihar -> Pitampura -> Janakpuri -> Greater Kailash -> Kalkaji -> ... -> Central Depot
+   nearest-neighbour length : 218.7 km
+   estimated trip time      : 10.16 h  (speed 25.0 km/h, 5.0 min per stop)
+   parcels delivered late   : 1 of 22
+
+   runtime (ms): sorting=0.081, knapsack_dp=0.195, dijkstra=0.261, nearest_neighbour=0.013
+
+########  TRIP 2  (38 parcels pending)  ########
+
+[Phase 2a] Sorted by deadline, then priority (merge sort) - first 10 of 38:
+   rank  parcel  dest              kg  prio  deadline  value
+      1  P41     Greater Kailash    8   3      2.0h     106
+      2  P1      Laxmi Nagar        5   1      2.5h      65
+      3  P36     Kalkaji           10   5      3.0h     145
+      4  P22     Rohini             8   1      3.0h      65
+      5  P51     Hauz Khas          5   3      5.5h     102
+      6  P23     Preet Vihar        7   1      5.5h      62
+      7  P43     Mayur Vihar        4   1      6.0h      62
+      8  P28     Janakpuri          8   3      7.0h     101
+      9  P47     Hauz Khas          5   1      7.0h      61
+     10  P38     Chandni Chowk      9   4      7.5h     120
+
+[Phase 2b] 0/1 knapsack DP  (capacity 60 kg)
+   -> optimal value 996  (greedy heuristic would give 982)
+   -> 9 parcels loaded, 60/60 kg: P36, P51, P43, P50, P60, P49, P2, P45, P52
+
+[Phase 3a] Dijkstra shortest-path distance matrix between 8 stops (km):
+                            0      1      2      3      4      5      6      7
+    0 Central Depot         0.0   25.9   19.6   25.4    0.9    9.7   21.2   26.1
+    1 Kalkaji              25.9    0.0   37.8   49.7   25.2   35.3   45.5   31.3
+    2 Hauz Khas            19.6   37.8    0.0   40.7   20.0   21.9   36.5    6.5
+    3 Mayur Vihar          25.4   49.7   40.7    0.0   24.5   25.9    4.2   47.2
+    4 Defence Colony        0.9   25.2   20.0   24.5    0.0   10.1   20.3   26.5
+    5 Lajpat Nagar          9.7   35.3   21.9   25.9   10.1    0.0   21.7   28.4
+    6 Nehru Place          21.2   45.5   36.5    4.2   20.3   21.7    0.0   43.0
+    7 Karol Bagh           26.1   31.3    6.5   47.2   26.5   28.4   43.0    0.0
+
+[Phase 3b] Nearest-neighbour route:
+   Central Depot -> Defence Colony -> Lajpat Nagar -> Nehru Place -> Mayur Vihar -> Hauz Khas -> Karol Bagh -> Kalkaji -> Central Depot
+   nearest-neighbour length : 141.3 km
+   estimated trip time      : 6.24 h  (speed 25.0 km/h, 5.0 min per stop)
+   parcels delivered late   : 1 of 9
+   stop schedule:
+     +  0.9 km  arrive  0.04h  Defence Colony       parcels [50, 49]
+     + 10.1 km  arrive  0.52h  Lajpat Nagar         parcels [60]
+     + 21.7 km  arrive  1.47h  Nehru Place          parcels [45]
+     +  4.2 km  arrive  1.73h  Mayur Vihar          parcels [43]
+     + 40.7 km  arrive  3.44h  Hauz Khas            parcels [51, 2]
+     +  6.5 km  arrive  3.78h  Karol Bagh           parcels [52]
+     + 31.3 km  arrive  5.12h  Kalkaji              parcels [36]
+
+   runtime (ms): sorting=0.047, knapsack_dp=0.113, dijkstra=0.095, nearest_neighbour=0.004
+
+########  TRIP 3  (29 parcels pending)  ########
+
+[Phase 2a] Sorted by deadline, then priority (merge sort) - first 10 of 29:
+   rank  parcel  dest              kg  prio  deadline  value
+      1  P41     Greater Kailash    8   3      2.0h     106
+      2  P1      Laxmi Nagar        5   1      2.5h      65
+      3  P22     Rohini             8   1      3.0h      65
+      4  P23     Preet Vihar        7   1      5.5h      62
+      5  P28     Janakpuri          8   3      7.0h     101
+      6  P47     Hauz Khas          5   1      7.0h      61
+      7  P38     Chandni Chowk      9   4      7.5h     120
+      8  P18     Rajouri Garden     9   2      7.5h      80
+      9  P56     Shahdara           8   1      8.0h      60
+     10  P20     Green Park         8   2      9.0h      79
+
+[Phase 2b] 0/1 knapsack DP  (capacity 60 kg)
+   -> optimal value 809  (greedy heuristic would give 809)
+   -> 8 parcels loaded, 60/60 kg: P41, P1, P47, P38, P29, P48, P6, P30
+
+[Phase 3a] Dijkstra shortest-path distance matrix between 9 stops (km):
+                            0      1      2      3      4      5      6      7      8
+    0 Central Depot         0.0   18.0    6.8   19.6   20.2   27.1   26.1   25.6   10.5
+    1 Greater Kailash      18.0    0.0   11.2   37.3   36.6   44.8   37.6   40.9    7.6
+    2 Laxmi Nagar           6.8   11.2    0.0   26.1   25.4   33.6   31.2   30.8    3.7
+    3 Hauz Khas            19.6   37.3   26.1    0.0   35.5   26.9    6.5   40.9   29.8
+    4 Chandni Chowk        20.2   36.6   25.4   35.5    0.0   22.5   42.0    5.9   29.1
+    5 Saket                27.1   44.8   33.6   26.9   22.5    0.0   33.4   20.5   37.3
+    6 Karol Bagh           26.1   37.6   31.2    6.5   42.0   33.4    0.0   47.4   34.9
+    7 Okhla                25.6   40.9   30.8   40.9    5.9   20.5   47.4    0.0   34.5
+    8 Munirka              10.5    7.6    3.7   29.8   29.1   37.3   34.9   34.5    0.0
+
+[Phase 3b] Nearest-neighbour route:
+   Central Depot -> Laxmi Nagar -> Munirka -> Greater Kailash -> Chandni Chowk -> Okhla -> Saket -> Hauz Khas -> Karol Bagh -> Central Depot
+   nearest-neighbour length : 140.6 km
+   estimated trip time      : 6.29 h  (speed 25.0 km/h, 5.0 min per stop)
+   parcels delivered late   : 0 of 8
+   stop schedule:
+     +  6.8 km  arrive  0.27h  Laxmi Nagar          parcels [1]
+     +  3.7 km  arrive   0.5h  Munirka              parcels [30]
+     +  7.6 km  arrive  0.89h  Greater Kailash      parcels [41]
+     + 36.6 km  arrive  2.44h  Chandni Chowk        parcels [38]
+     +  5.9 km  arrive  2.76h  Okhla                parcels [6]
+     + 20.5 km  arrive  3.66h  Saket                parcels [29]
+     + 26.9 km  arrive  4.82h  Hauz Khas            parcels [47]
+     +  6.5 km  arrive  5.16h  Karol Bagh           parcels [48]
+
+   runtime (ms): sorting=0.033, knapsack_dp=0.087, dijkstra=0.103, nearest_neighbour=0.004
+
+########  TRIP 4  (21 parcels pending)  ########
+
+[Phase 2a] Sorted by deadline, then priority (merge sort) - first 10 of 21:
+   rank  parcel  dest              kg  prio  deadline  value
+      1  P22     Rohini             8   1      3.0h      65
+      2  P23     Preet Vihar        7   1      5.5h      62
+      3  P28     Janakpuri          8   3      7.0h     101
+      4  P18     Rajouri Garden     9   2      7.5h      80
+      5  P56     Shahdara           8   1      8.0h      60
+      6  P20     Green Park         8   2      9.0h      79
+      7  P16     Paschim Vihar      6   1     10.0h      58
+      8  P44     Rajouri Garden     7   1     11.0h      57
+      9  P59     Paschim Vihar      8   1     11.0h      57
+     10  P46     Kalkaji            9   2     13.5h      74
+
+[Phase 2b] 0/1 knapsack DP  (capacity 60 kg)
+   -> optimal value 662  (greedy heuristic would give 633)
+   -> 7 parcels loaded, 60/60 kg: P28, P18, P32, P25, P35, P17, P4
+
+[Phase 3a] Dijkstra shortest-path distance matrix between 8 stops (km):
+                            0      1      2      3      4      5      6      7
+    0 Central Depot         0.0   24.9   26.7   35.8   26.1   12.2   19.6   24.0
+    1 Janakpuri            24.9    0.0   29.1   38.2   46.7   12.7   40.2   39.7
+    2 Rajouri Garden       26.7   29.1    0.0   12.7   38.4   37.3   44.9   50.4
+    3 Connaught Place      35.8   38.2   12.7    0.0   41.2   46.4   47.7   59.5
+    4 Karol Bagh           26.1   46.7   38.4   41.2    0.0   34.0    6.5   30.3
+    5 Preet Vihar          12.2   12.7   37.3   46.4   34.0    0.0   27.5   27.0
+    6 Hauz Khas            19.6   40.2   44.9   47.7    6.5   27.5    0.0   23.8
+    7 Vasant Kunj          24.0   39.7   50.4   59.5   30.3   27.0   23.8    0.0
+
+[Phase 3b] Nearest-neighbour route:
+   Central Depot -> Preet Vihar -> Janakpuri -> Rajouri Garden -> Connaught Place -> Karol Bagh -> Hauz Khas -> Vasant Kunj -> Central Depot
+   nearest-neighbour length : 162.2 km
+   estimated trip time      : 7.07 h  (speed 25.0 km/h, 5.0 min per stop)
+   parcels delivered late   : 0 of 7
+   stop schedule:
+     + 12.2 km  arrive  0.49h  Preet Vihar          parcels [35]
+     + 12.7 km  arrive  1.08h  Janakpuri            parcels [28]
+     + 29.1 km  arrive  2.33h  Rajouri Garden       parcels [18]
+     + 12.7 km  arrive  2.92h  Connaught Place      parcels [32]
+     + 41.2 km  arrive  4.65h  Karol Bagh           parcels [25]
+     +  6.5 km  arrive  4.99h  Hauz Khas            parcels [17]
+     + 23.8 km  arrive  6.03h  Vasant Kunj          parcels [4]
+
+   runtime (ms): sorting=0.021, knapsack_dp=0.087, dijkstra=0.091, nearest_neighbour=0.004
+
+########  TRIP 5  (14 parcels pending)  ########
+
+[Phase 2a] Sorted by deadline, then priority (merge sort) - first 10 of 14:
+   rank  parcel  dest              kg  prio  deadline  value
+      1  P22     Rohini             8   1      3.0h      65
+      2  P23     Preet Vihar        7   1      5.5h      62
+      3  P56     Shahdara           8   1      8.0h      60
+      4  P20     Green Park         8   2      9.0h      79
+      5  P16     Paschim Vihar      6   1     10.0h      58
+      6  P44     Rajouri Garden     7   1     11.0h      57
+      7  P59     Paschim Vihar      8   1     11.0h      57
+      8  P46     Kalkaji            9   2     13.5h      74
+      9  P19     Saket             10   1     17.5h      50
+     10  P57     Laxmi Nagar        8   1     21.0h      47
+
+[Phase 2b] 0/1 knapsack DP  (capacity 60 kg)
+   DP table dp[i][c] (every 5th capacity column):
+   item             0     5    10    15    20    25    30    35    40    45    50    55    60
+   -                0     0     0     0     0     0     0     0     0     0     0     0     0
+   P22(w8,v65)      0     0    65    65    65    65    65    65    65    65    65    65    65
+   P23(w7,v62)      0     0    65   127   127   127   127   127   127   127   127   127   127
+   P56(w8,v60)      0     0    65   127   127   187   187   187   187   187   187   187   187
+   P20(w8,v79)      0     0    79   141   144   206   206   266   266   266   266   266   266
+   P16(w6,v58)      0     0    79   141   144   206   264   266   324   324   324   324   324
+   P44(w7,v57)      0     0    79   141   177   206   264   266   324   381   381   381   381
+   P59(w8,v57)      0     0    79   141   177   206   264   266   324   381   381   438   438
+   P46(w9,v74)      0     0    79   141   177   218   273   280   340   395   398   455   455
+   P19(w10,v50)     0     0    79   141   177   218   273   280   340   395   398   455   455
+   P57(w8,v47)      0     0    79   141   177   218   273   280   340   395   398   455   485
+   P54(w7,v66)      0     0    79   145   186   219   277   322   346   404   406   464   521
+   P21(w10,v45)     0     0    79   145   186   219   277   322   346   404   406   464   521
+   P9(w10,v84)      0     0    84   145   186   229   277   322   361   406   430   488   521
+   P8(w10,v64)      0     0    84   145   186   229   277   322   361   406   430   488   521
+   -> optimal value 521  (greedy heuristic would give 480)
+   -> 8 parcels loaded, 60/60 kg: P22, P23, P56, P20, P16, P44, P46, P54
+
+[Phase 3a] Dijkstra shortest-path distance matrix between 9 stops (km):
+                            0      1      2      3      4      5      6      7      8
+    0 Central Depot         0.0   24.7   12.2   20.1    3.7   17.4   26.7   25.9    9.7
+    1 Rohini               24.7    0.0   17.1   31.2   28.1   37.5   24.7   23.9   29.8
+    2 Preet Vihar          12.2   17.1    0.0   30.7   11.6   20.4   37.3   36.5   12.7
+    3 Shahdara             20.1   31.2   30.7    0.0   23.5   37.2   20.5   13.4   29.5
+    4 Green Park            3.7   28.1   11.6   23.5    0.0   13.7   30.1   29.3    6.0
+    5 Paschim Vihar        17.4   37.5   20.4   37.2   13.7    0.0   43.8   43.0    7.7
+    6 Rajouri Garden       26.7   24.7   37.3   20.5   30.1   43.8    0.0    7.1   36.1
+    7 Kalkaji              25.9   23.9   36.5   13.4   29.3   43.0    7.1    0.0   35.3
+    8 Lajpat Nagar          9.7   29.8   12.7   29.5    6.0    7.7   36.1   35.3    0.0
+
+[Phase 3b] Nearest-neighbour route:
+   Central Depot -> Green Park -> Lajpat Nagar -> Paschim Vihar -> Preet Vihar -> Rohini -> Kalkaji -> Rajouri Garden -> Shahdara -> Central Depot
+   nearest-neighbour length : 126.5 km
+   estimated trip time      : 5.73 h  (speed 25.0 km/h, 5.0 min per stop)
+   parcels delivered late   : 0 of 8
+   stop schedule:
+     +  3.7 km  arrive  0.15h  Green Park           parcels [20]
+     +  6.0 km  arrive  0.47h  Lajpat Nagar         parcels [54]
+     +  7.7 km  arrive  0.86h  Paschim Vihar        parcels [16]
+     + 20.4 km  arrive  1.76h  Preet Vihar          parcels [23]
+     + 17.1 km  arrive  2.53h  Rohini               parcels [22]
+     + 23.9 km  arrive  3.57h  Kalkaji              parcels [46]
+     +  7.1 km  arrive  3.94h  Rajouri Garden       parcels [44]
+     + 20.5 km  arrive  4.84h  Shahdara             parcels [56]
+
+   runtime (ms): sorting=0.014, knapsack_dp=0.043, dijkstra=0.099, nearest_neighbour=0.005
+
+########  TRIP 6  (6 parcels pending)  ########
+
+[Phase 2a] Sorted by deadline, then priority (merge sort) - first 10 of 6:
+   rank  parcel  dest              kg  prio  deadline  value
+      1  P59     Paschim Vihar      8   1     11.0h      57
+      2  P19     Saket             10   1     17.5h      50
+      3  P57     Laxmi Nagar        8   1     21.0h      47
+      4  P21     Dwarka            10   1     23.0h      45
+      5  P9      Pitampura         10   3     23.5h      84
+      6  P8      Rohini            10   2     23.5h      64
+
+[Phase 2b] 0/1 knapsack DP  (capacity 60 kg)
+   DP table dp[i][c] (every 5th capacity column):
+   item             0     5    10    15    20    25    30    35    40    45    50    55    60
+   -                0     0     0     0     0     0     0     0     0     0     0     0     0
+   P59(w8,v57)      0     0    57    57    57    57    57    57    57    57    57    57    57
+   P19(w10,v50)     0     0    57    57   107   107   107   107   107   107   107   107   107
+   P57(w8,v47)      0     0    57    57   107   107   154   154   154   154   154   154   154
+   P21(w10,v45)     0     0    57    57   107   107   154   154   199   199   199   199   199
+   P9(w10,v84)      0     0    84    84   141   141   191   191   238   238   283   283   283
+   P8(w10,v64)      0     0    84    84   148   148   205   205   255   255   302   302   347
+   -> optimal value 347  (greedy heuristic would give 347)
+   -> 6 parcels loaded, 56/60 kg: P59, P19, P57, P21, P9, P8
+
+[Phase 3a] Dijkstra shortest-path distance matrix between 7 stops (km):
+                            0      1      2      3      4      5      6
+    0 Central Depot         0.0   17.4   27.1    6.8   32.1   30.9   24.7
+    1 Paschim Vihar        17.4    0.0    9.7   23.9   14.7   36.1   37.5
+    2 Saket                27.1    9.7    0.0   33.6    5.0   26.4   45.4
+    3 Laxmi Nagar           6.8   23.9   33.6    0.0   38.6   36.1   17.9
+    4 Dwarka               32.1   14.7    5.0   38.6    0.0   21.4   40.4
+    5 Pitampura            30.9   36.1   26.4   36.1   21.4    0.0   19.0
+    6 Rohini               24.7   37.5   45.4   17.9   40.4   19.0    0.0
+
+[Phase 3b] Nearest-neighbour route:
+   Central Depot -> Laxmi Nagar -> Rohini -> Pitampura -> Dwarka -> Saket -> Paschim Vihar -> Central Depot
+   nearest-neighbour length : 97.2 km
+   estimated trip time      : 4.39 h  (speed 25.0 km/h, 5.0 min per stop)
+   parcels delivered late   : 0 of 6
+   stop schedule:
+     +  6.8 km  arrive  0.27h  Laxmi Nagar          parcels [57]
+     + 17.9 km  arrive  1.07h  Rohini               parcels [8]
+     + 19.0 km  arrive  1.91h  Pitampura            parcels [9]
+     + 21.4 km  arrive  2.85h  Dwarka               parcels [21]
+     +  5.0 km  arrive  3.14h  Saket                parcels [19]
+     +  9.7 km  arrive  3.61h  Paschim Vihar        parcels [59]
+
+   runtime (ms): sorting=0.012, knapsack_dp=0.021, dijkstra=0.076, nearest_neighbour=0.003

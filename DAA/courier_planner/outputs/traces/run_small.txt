@@ -1,0 +1,65 @@
+==============================================================================
+ SMART COURIER PLANNER   dataset=small   parcels=14   nodes=9  edges=20   capacity=30 kg
+==============================================================================
+
+########  TRIP 1  (14 parcels pending)  ########
+
+[Phase 2a] Sorted by deadline, then priority (merge sort) - first 10 of 14:
+   rank  parcel  dest              kg  prio  deadline  value
+      1  P5      Lajpat Nagar       8   3      5.5h     102
+      2  P11     Lajpat Nagar       1   5      6.0h     142
+      3  P13     Vasant Kunj        8   5     10.5h     137
+      4  P12     Karol Bagh         7   5     11.0h     137
+      5  P10     Karol Bagh         7   2     14.0h      74
+      6  P1      Vasant Kunj        5   5     16.5h     131
+      7  P4      Saket              9   1     16.5h      51
+      8  P3      Vasant Kunj        5   4     17.0h     111
+      9  P7      Karol Bagh         9   3     17.0h      91
+     10  P6      Saket              1   5     20.0h     128
+
+[Phase 2b] 0/1 knapsack DP  (capacity 30 kg)
+   DP table dp[i][c] (every 5th capacity column):
+   item             0     5    10    15    20    25    30
+   -                0     0     0     0     0     0     0
+   P5(w8,v102)      0     0   102   102   102   102   102
+   P11(w1,v142)     0   142   244   244   244   244   244
+   P13(w8,v137)     0   142   279   279   381   381   381
+   P12(w7,v137)     0   142   279   279   416   518   518
+   P10(w7,v74)      0   142   279   353   416   518   518
+   P1(w5,v131)      0   142   279   410   484   547   649
+   P4(w9,v51)       0   142   279   410   484   547   649
+   P3(w5,v111)      0   142   279   410   521   595   658
+   P7(w9,v91)       0   142   279   410   521   595   658
+   P6(w1,v128)      0   270   407   538   649   675   786
+   P8(w1,v48)       0   318   455   586   697   723   834
+   P9(w2,v105)      0   423   554   665   697   828   939
+   P14(w2,v64)      0   423   554   665   755   866   939
+   P2(w7,v44)       0   423   554   665   755   866   939
+   -> optimal value 939  (greedy heuristic would give 866)
+   -> 8 parcels loaded, 30/30 kg: P11, P13, P12, P1, P3, P6, P8, P9
+
+[Phase 3a] Dijkstra shortest-path distance matrix between 5 stops (km):
+                            0      1      2      3      4
+    0 Central Depot         0.0   11.6   23.8    3.2   10.2
+    1 Lajpat Nagar         11.6    0.0   32.1   10.8   18.5
+    2 Vasant Kunj          23.8   32.1    0.0   21.3   13.6
+    3 Karol Bagh            3.2   10.8   21.3    0.0    7.7
+    4 Saket                10.2   18.5   13.6    7.7    0.0
+
+[Phase 3b] Nearest-neighbour route + 2-opt:
+   Central Depot -> Vasant Kunj -> Saket -> Karol Bagh -> Lajpat Nagar -> Central Depot
+   nearest-neighbour length : 68.2 km
+   after 2-opt              : 67.5 km
+   estimated trip time      : 3.03 h  (speed 25.0 km/h, 5.0 min per stop)
+   parcels delivered late   : 0 of 8
+   stop schedule:
+     + 23.8 km  arrive  0.95h  Vasant Kunj          parcels [13, 1, 3]
+     + 13.6 km  arrive  1.58h  Saket                parcels [6, 9]
+     +  7.7 km  arrive  1.97h  Karol Bagh           parcels [12, 8]
+     + 10.8 km  arrive  2.49h  Lajpat Nagar         parcels [11]
+
+   runtime (ms): sorting=0.024, knapsack_dp=0.035, dijkstra=0.033, nearest_neighbour=0.005, two_opt=0.007
+
+6 parcels still waiting for a later trip.
+
+Route map saved: outputs/charts/route_small.png
